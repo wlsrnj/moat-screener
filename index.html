@@ -279,7 +279,7 @@ function detail(r, d) {
     <tr><td>시가총액</td><td>${big(r.cap, r.m)}</td></tr>
     <tr><td>${r.net < 0 ? '현금과 지분에서 빚을 뺀 돈을 뺌' : '빚에서 현금과 지분을 뺀 돈을 더함'}</td><td>${big(r.net, r.m)}</td></tr>
     <tr><td><b>가격</b>: 기업가치</td><td><b>${big(r.ev, r.m)}</b></td></tr></tbody></table></div>
-    <p class="small">${r.ev > 0 ? `${big(r.val, r.m)} ÷ ${big(r.ev, r.m)} = ${ratioText(r)}. 이 값${r.net < 0 ? '에 현금과 지분을 더하면' : '에서 빚을 빼면'} 시가총액은 ${big(r.val - r.net, r.m)}로, 지금의 ${pct((r.val - r.net) / r.cap)}입니다.` : '현금과 지분이 시가총액과 빚보다 많아 비율을 내지 않습니다.'}</p>`;
+    <p class="small">${r.ev > 0 ? `${big(r.val, r.m)} ÷ ${big(r.ev, r.m)} = ${ratioText(r)}. 이 값${r.net < 0 ? '에 현금과 지분을 더하면' : '에서 빚을 빼면'} 시가총액 ${big(r.val - r.net, r.m)}, 지금의 ${pct((r.val - r.net) / r.cap)}입니다.` : '현금과 지분이 시가총액과 빚보다 많아 비율을 내지 않습니다.'}</p>`;
   b += `<h3>계산에 쓴 가정</h3><p class="small">자본비용 ${pct(r.w + S.dw / 100, 1)} · 성장 연 ${pct(r.g + S.dg / 100, 1)} · 새 투자 수익률 ${pct(r.r)} · 평소 영업이익률 ${pct(d.margin, 1)}${S.de ? `에 이익 ${plus(S.de, '%')}` : ''}${r.recent ? ' · 최근 이익이 이어진다고 보고 계산했습니다' : ''}. 최근 12개월은 ${d.ttm}까지입니다.</p>`;
   b += `<h3>사업연도별 숫자</h3><div class="scroll"><table><thead><tr><th>끝난 달</th><th>매출(${r.m === 'US' ? '백만 달러' : '억 원'})</th><th>영업이익률</th><th>자본수익률</th></tr></thead><tbody>${d.hist.map(y => `<tr><td>${y[0]}</td><td>${Math.round(y[1] / unit).toLocaleString('ko')}</td><td>${pct(y[2])}</td><td>${y[3] === 'thin' ? '자본 거의 없음' : pct(y[3])}</td></tr>`).join('')}</tbody></table></div>`;
   b += `<p style="margin-top:12px"><a href="${r.m === 'US' ? 'https://finance.yahoo.com/quote/' + encodeURIComponent(r.s) : 'https://finance.naver.com/item/main.naver?code=' + r.t}" target="_blank" rel="noopener">지금 주가 보기</a></p>`;
