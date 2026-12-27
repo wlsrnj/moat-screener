@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="미국과 한국 상장사를 경제적 해자와 주가로 거르는 스크리너">
+<title>해자 스크리너</title>
+<style>
+:root {
+  color-scheme: light;
+  --paper: #ffffff; --surface: #f4f5f7; --ink: #14181f; --ink2: #454b53; --muted: #5f656d; --hair: #dfe2e6; --axis: #868d95;
+  --accent: #0d9488; --deep: #0b5f58; --tint: #d5ecea; --cheap: #2a78d6; --dear: #e34948; --warn-tint: #fdeccb; --warn-ink: #6b4a00;
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 24px calc(56px + env(safe-area-inset-bottom)); }
+h1 { font-size: 30px; line-height: 1.25; font-weight: 800; letter-spacing: -0.02em; margin: 0; color: var(--deep); }
+h2 { font-size: 20px; line-height: 1.3; font-weight: 800; color: var(--deep); margin: 0; }
+h3 { font-size: 15px; margin: 16px 0 4px; }
+p { margin: 4px 0 8px; max-width: 46em; text-wrap: pretty; }
+.small { font-size: 13px; color: var(--muted); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+form { background: var(--surface); border-radius: 12px; padding: 20px; margin: 20px 0 28px; }
+.mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+.mode button { border: 2px solid transparent; border-radius: 10px; background: var(--paper); padding: 10px 14px; text-align: left; line-height: 1.4; }
+.mode button b { display: block; font-size: 16px; } .mode button span { font-size: 13px; color: var(--muted); }
+.mode button[aria-pressed=true] { border-color: var(--accent); }
+.fields { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; align-items: end; }
+.f { grid-column: span 3; } .f.w6 { grid-column: span 6; }
+.f > span, .f > label, legend { display: block; font-size: 13px; font-weight: 600; color: var(--ink2); margin-bottom: 4px; }
+.seg { display: flex; gap: 2px; padding: 3px; background: var(--hair); border-radius: 10px; }
+.seg button { flex: 1; border: 0; background: none; color: var(--ink2); padding: 4px 6px; min-height: 40px; border-radius: 8px; white-space: nowrap; }
+.seg button[aria-pressed=true] { background: var(--deep); color: #fff; font-weight: 700; }
+.box { display: flex; align-items: center; background: var(--paper); border: 1px solid var(--axis); border-radius: 8px; padding-right: 12px; }
+.box:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.box input { flex: 1; width: 0; border: 0; background: none; padding: 0 0 0 12px; min-height: 44px; font-variant-numeric: tabular-nums; outline: 0; }
+.box span { color: var(--muted); white-space: nowrap; padding-left: 8px; }
+select, input[type=search] { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid var(--axis); border-radius: 8px; background: var(--paper); }
+form details { margin-top: 16px; border-top: 1px solid var(--hair); padding-top: 12px; }
+form summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+form summary em { font-style: normal; color: var(--accent); font-weight: 700; }
+.sliders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 12px 0 16px; }
+.sliders label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--ink2); }
+.sliders output { color: var(--ink); font-variant-numeric: tabular-nums; }
+input[type=range] { width: 100%; min-height: 32px; accent-color: var(--accent); }
+fieldset { border: 0; padding: 0; margin: 0 0 12px; } .checks { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.checks label { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; } input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
+.plain { border: 1px solid var(--axis); border-radius: 8px; background: var(--paper); padding: 6px 14px; min-height: 40px; }
+
+.sum { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 12px; }
+.sum input { max-width: 280px; }
+.sum > div { flex: 1 1 360px; } .sum > div + div { flex: 0 1 280px; }
+.rows { border-top: 2px solid var(--deep); }
+.head, .row > summary { display: grid; grid-template-columns: 32px minmax(150px, 1.6fr) 76px minmax(190px, 1.7fr) 74px 84px 84px 92px; gap: 12px; align-items: center; }
+.head { font-size: 13px; font-weight: 600; color: var(--ink2); padding: 6px 0; border-bottom: 1px solid var(--hair); line-height: 1.35; }
+.row { border-bottom: 1px solid var(--hair); }
+.row > summary { list-style: none; cursor: pointer; padding: 8px 0; min-height: 58px; }
+.row > summary::-webkit-details-marker { display: none; }
+.row > summary:hover { background: var(--surface); }
+.no { color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.name b { display: block; line-height: 1.35; } .name span { font-size: 13px; color: var(--muted); } .name .miss { display: block; color: var(--warn-ink); }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .num small { display: none; }
+.num.key { font-weight: 700; }
+.chip { display: inline-block; font-size: 13px; font-weight: 700; line-height: 22px; padding: 0 9px; border-radius: 99px; white-space: nowrap; }
+.wide { background: var(--deep); color: #fff; } .narrow { background: var(--tint); color: var(--deep); } .narrow-plus { color: var(--deep); box-shadow: inset 0 0 0 2px var(--accent); } .none { background: var(--hair); }
+.flag { background: var(--warn-tint); color: var(--warn-ink); font-weight: 600; margin-right: 6px; }
+.ruler { display: block; width: 100%; max-width: 300px; height: auto; }
+.detail { padding: 4px 0 24px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; }
+.src { background: var(--surface); border-radius: 8px; padding: 10px 14px; margin: 0 0 8px; } .src p { margin: 2px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; } th { text-align: right; font-weight: 600; color: var(--ink2); border-bottom: 2px solid var(--deep); padding: 4px 0 4px 8px; }
+td { text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid var(--hair); padding: 4px 0 4px 8px; } th:first-child, td:first-child { text-align: left; padding-left: 0; }
+.scroll { overflow-x: auto; } a { color: var(--deep); }
+.empty { padding: 28px 0; } .empty button { margin: 8px 8px 0 0; }
+.more { margin-top: 16px; }
+.about { margin-top: 48px; border-top: 1px solid var(--hair); padding-top: 24px; }
+.about details { border-bottom: 1px solid var(--hair); } .about summary { cursor: pointer; font-weight: 700; padding: 12px 0; }
+dl { margin: 0 0 16px; max-width: 46em; } dt { font-weight: 700; margin-top: 12px; } dd { margin: 0; color: var(--ink2); }
+@media (max-width: 860px) {
+  main { padding: 20px 16px calc(48px + env(safe-area-inset-bottom)); }
+  h1 { font-size: 26px; }
+  form { padding: 16px; margin: 16px -4px 24px; }
+  .f, .f.w6 { grid-column: 1 / -1; } .f.half { grid-column: span 6; }
+  .sliders { grid-template-columns: 1fr; gap: 8px; }
+  .sum input { max-width: none; } .sum > div + div { flex: 1 1 100%; }
+  .head { display: none; }
+  .row > summary { grid-template-columns: repeat(4, 1fr); gap: 6px 8px; padding: 12px 0; }
+  .no { display: none; } .name { grid-column: 1 / 4; } .badge { grid-column: 4; justify-self: end; align-self: start; } .rule { grid-column: 1 / -1; }
+  .num { text-align: left; } .num small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .detail { grid-template-columns: 1fr; gap: 8px; }
+}
+@media (max-width: 480px) { .mode button span { display: none; } #moat { display: grid; grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>해자 스크리너</h1>
+  <p>조건을 고르면 미국과 한국 상장사 가운데 맞는 회사가 바로 나옵니다.</p>
+  <form id="form" onsubmit="return false">
+    <div class="mode" id="mode" role="group" aria-label="고르는 방식">
+      <button type="button" data-v="moat"><b>해자로 고르기</b><span>해자가 지금 주가의 기대를 받쳐 주는 회사</span></button>
+      <button type="button" data-v="magic"><b>매직 포뮬러</b><span>싸고 자본수익률이 높은 회사</span></button>
+    </div>
+    <div class="fields">
+      <div class="f"><span id="l-market">시장</span><div class="seg" id="market" role="group" aria-labelledby="l-market"><button type="button" data-v="">전체</button><button type="button" data-v="US">미국</button><button type="button" data-v="KR">한국</button></div></div>
+      <div class="f half" id="f-us"><label for="capUS">최소 시가총액(미국)</label><div class="box"><input id="capUS" type="number" min="0" step="1" inputmode="decimal"><span>억 달러</span></div></div>
+      <div class="f half" id="f-kr"><label for="capKR">최소 시가총액(한국)</label><div class="box"><input id="capKR" type="number" min="0" step="100" inputmode="decimal"><span>억 원</span></div></div>
+      <div class="f"><span id="l-count">보여 줄 종목 수</span><div class="seg" id="count" role="group" aria-labelledby="l-count"><button type="button" data-v="30">30</button><button type="button" data-v="50">50</button><button type="button" data-v="100">100</button><button type="button" data-v="0">모두</button></div></div>
+      <div class="f w6"><span id="l-moat">해자</span><div class="seg" id="moat" role="group" aria-labelledby="l-moat"><button type="button" data-v="any">상관없음</button><button type="button" data-v="narrow">narrow 이상</button><button type="button" data-v="narrow+">narrow+ 이상</button><button type="button" data-v="wide">wide</button></div></div>
+      <div class="f"><label for="price">주가 조건</label><select id="price"><option value="1">해자가 주가를 받쳐 줌</option><option value="0.8">20% 비싼 회사까지</option><option value="0.6">40% 비싼 회사까지</option><option value="0">따지지 않음</option></select></div>
+      <div class="f"><label for="order">순서</label><select id="order"><option value="moat">값/가격이 높은 순</option><option value="magic">매직 포뮬러 순위</option><option value="p20">wide에 가까운 순</option><option value="cap">시가총액 순</option></select></div>
+    </div>
+    <details id="more-set">
+      <summary>업종·경고·가정 <em id="changed"></em></summary>
+      <div class="sliders">
+        <div><label for="dw">자본비용 <output id="o-dw"></output></label><input id="dw" type="range" min="-2" max="2" step="0.5"></div>
+        <div><label for="dg">앞으로의 성장 <output id="o-dg"></output></label><input id="dg" type="range" min="-3" max="3" step="0.5"></div>
+        <div><label for="de">평소 이익 <output id="o-de"></output></label><input id="de" type="range" min="-30" max="30" step="5"></div>
+      </div>
+      <div class="fields"><div class="f"><label for="industry">업종</label><select id="industry"><option value="">모든 업종</option></select></div></div>
+      <fieldset style="margin-top:16px"><legend>더 엄하게 보기</legend><div class="checks"><label><input type="checkbox" id="long"> 10년 가까이 초과수익을 낸 회사만</label><label><input type="checkbox" id="firm"> 가정을 나쁘게 잡아도 남는 회사만</label></div></fieldset>
+      <fieldset><legend>이런 경고가 있으면 빼기</legend><div class="checks" id="skip"></div></fieldset>
+      <button type="button" class="plain" id="reset">처음 조건으로</button>
+    </details>
+  </form>
+
+  <section aria-labelledby="count-line">
+    <div class="sum"><div><h2 id="count-line" aria-live="polite">불러오는 중</h2><p class="small" id="when"></p></div><div><input type="search" id="find" placeholder="회사 이름이나 종목 코드" aria-label="회사 찾기"></div></div>
+    <div id="list"></div>
+  </section>
+
+  <section class="about">
+    <h2>읽는 법</h2>
+    <div id="about"></div>
+    <p class="small" style="margin-top:20px">투자 권유가 아닙니다. 해자 등급은 인공지능이 회사의 사업보고서를 읽고 매긴 의견이라 틀릴 수 있고, 숫자에도 오류가 있을 수 있습니다. 투자 판단과 결과는 이용하는 사람의 책임입니다. 매직 포뮬러는 조엘 그린블라트가 책에서 소개한 방법이며, 이 페이지는 그와 그의 사이트와 관계가 없습니다.</p>
+  </section>
+</main>
+<script src="calc.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pct = (x, d = 0) => x == null ? '—' : (x * 100).toFixed(d) + '%';
+const FLAGS = {
+  '이익 급증': '최근 12개월 영업이익률이 7년 중앙값의 1.5배를 넘습니다. 경기 정점일 수 있습니다.',
+  '지주·중복상장': '다른 회사 지분이 커서 실제보다 싸 보이기 쉽습니다.',
+  '고객 돈': '결제·금융 서비스 회사라 현금에 고객이 맡긴 돈이 섞여 실제보다 싸 보일 수 있습니다.',
+  '주가 급락': '1년 동안 주가가 30% 넘게 떨어졌습니다. 나쁜 소식이 있는지 먼저 확인하세요.',
+  '매출 감소': '최근 12개월 매출이 3년 전보다 작습니다.',
+  '비싼 인수': '인수에 쓴 돈까지 넣으면 자본수익률이 자본비용보다 낮습니다.',
+  '현금 부족': '5년 동안 번 이익의 절반도 현금으로 남지 않았습니다.',
+  '주식 증가': '주식 수가 해마다 3% 넘게 늘어 한 주의 몫이 줄고 있습니다.',
+  '리스 어림': '리스부채를 해마다 갚은 돈으로 어림했습니다.',
+  '차입 어림': '금융부채를 모두 차입으로 보았습니다. 실제보다 클 수 있습니다.',
+  '사업 분리': '최근 사업을 떼어 내 과거 숫자에 떼어 낸 사업이 섞여 있습니다.',
+};
+const SOURCES = { switching: '전환비용', network: '네트워크 효과', intangible: '브랜드·특허·인허가', cost: '원가 우위', scale: '효율적 규모' };
+const TREND = { widening: '넓어지는 중', stable: '그대로', narrowing: '좁아지는 중' }, SURE = { high: '높음', medium: '중간', low: '낮음' };
+const COMMON = { market: '', capUS: 10, capKR: 1000, count: 30, dw: 0, dg: 0, de: 0, industry: '', firm: false };
+const START = {
+  moat: { mode: 'moat', ...COMMON, moat: 'narrow', price: 1, order: 'moat', long: true, skip: ['이익 급증', '지주·중복상장'] },
+  magic: { mode: 'magic', ...COMMON, moat: 'any', price: 0, order: 'magic', long: false, skip: [] },
+};
+const NUM = ['capUS', 'capKR', 'count', 'price', 'dw', 'dg', 'de'], BOOL = ['long', 'firm'], TEXT = ['market', 'moat', 'order', 'industry'];
+let S, D, P, OUT = null, byKey = new Map(), names = null;
+const details = {};
+
+function readUrl() {
+  const q = new URLSearchParams(location.hash.slice(1)), s = structuredClone(START[q.get('mode')] || START.moat);
+  for (const k of NUM) if (q.has(k) && Number.isFinite(+q.get(k))) s[k] = +q.get(k);
+  for (const k of BOOL) if (q.has(k)) s[k] = q.get(k) === '1';
+  for (const k of TEXT) if (q.has(k)) s[k] = q.get(k);
+  if (q.has('skip')) s.skip = q.get('skip').split(',').filter(f => FLAGS[f]);
+  if (!['', 'US', 'KR'].includes(s.market)) s.market = '';
+  if (!['any', 'narrow', 'narrow+', 'wide'].includes(s.moat)) s.moat = 'narrow';
+  if (!['moat', 'magic', 'p20', 'cap'].includes(s.order)) s.order = 'moat';
+  if (s.industry && !D.rows.some(r => r.ind === s.industry)) s.industry = '';
+  return s;
+}
+function writeUrl() {
+  const q = new URLSearchParams(), base = START[S.mode];
+  if (S.mode !== 'moat') q.set('mode', S.mode);
+  for (const k of [...NUM, ...TEXT]) if (S[k] !== base[k]) q.set(k, S[k]);
+  for (const k of BOOL) if (S[k] !== base[k]) q.set(k, S[k] ? '1' : '0');
+  if (S.skip.join() !== base.skip.join()) q.set('skip', S.skip.join());
+  history.replaceState(null, '', q.size ? '#' + q : location.pathname + location.search);
+}
+const plus = (x, unit) => x ? (x > 0 ? '+' : '−') + Math.abs(x) + unit : '그대로';
+function show() {                                       // 고른 조건을 화면의 단추와 칸에 옮긴다
+  for (const id of ['mode', 'market', 'count', 'moat']) for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === String(S[id]));
+  for (const id of ['capUS', 'capKR', 'price', 'order', 'dw', 'dg', 'de', 'industry']) if (document.activeElement !== $(id)) $(id).value = S[id];
+  for (const id of BOOL) $(id).checked = S[id];
+  for (const x of $('skip').querySelectorAll('input')) x.checked = S.skip.includes(x.value);
+  $('f-us').hidden = S.market === 'KR'; $('f-kr').hidden = S.market === 'US';
+  $('o-dw').textContent = plus(S.dw, '%p'); $('o-dg').textContent = plus(S.dg, '%p'); $('o-de').textContent = plus(S.de, '%');
+  const base = START[S.mode], n = ['dw', 'dg', 'de', 'industry', ...BOOL].filter(k => S[k] !== base[k]).length + (S.skip.join() !== base.skip.join());
+  $('changed').textContent = n ? n + '개 바꿈' : '';
+}
+const options = s => ({ ...s, capUS: s.capUS * 1e8, capKR: s.capKR * 1e8, dw: s.dw / 100, dg: s.dg / 100, de: s.de / 100 });
+const capText = r => (r.m === 'US' ? '$' : '₩') + (r.cap >= 1e12 ? (r.cap / 1e12).toFixed(r.m === 'US' ? 2 : 1) + '조' : Math.round(r.cap / 1e8).toLocaleString('ko') + '억');
+const yearsText = x => x == null ? '못 잼' : x > 40 ? '40년 넘게' : x < 0.5 ? '0년' : Math.round(x) + '년';
+const ratioText = r => r.ratio == null ? '—' : r.ratio === Infinity ? '순현금' : pct(r.ratio);
+function ruler(r) {
+  const X = y => 6 + Math.min(y, 40) / 40 * 228, ask = r.asked, own = r.years;
+  let s = '<line x1="6" x2="234" y1="13" y2="13" stroke="var(--hair)" stroke-width="8" stroke-linecap="round"/>';
+  if (own != null && ask != null) s += `<line x1="${X(Math.min(own, ask))}" x2="${X(Math.max(own, ask))}" y1="13" y2="13" stroke="var(--${own >= ask ? 'cheap' : 'dear'})" stroke-width="8"/>`;
+  if (own != null) s += `<line x1="${X(own)}" x2="${X(own)}" y1="4" y2="22" stroke="var(--deep)" stroke-width="3"/>`;
+  if (ask != null) s += `<path d="M${X(ask)} 6l6 7-6 7-6-7z" fill="var(--ink)" stroke="#fff" stroke-width="1.5"/>`;
+  for (const y of [0, 10, 20, 30, 40]) s += `<text x="${X(y)}" y="34" font-size="11" fill="var(--muted)" text-anchor="${y ? y === 40 ? 'end' : 'middle' : 'start'}">${y}${y === 40 ? '년' : ''}</text>`;
+  const say = `주가가 요구하는 햇수 ${yearsText(ask)}` + (own != null ? `, 해자 햇수 ${own}년` : '');
+  return `<svg class="ruler" viewBox="0 0 240 37" role="img" aria-label="${say}"><title>${say}</title>${s}</svg>`;
+}
+function rowHtml(r, i, miss) {
+  const k = S.order;
+  return `<details class="row" data-k="${r.k}"><summary>
+    <div class="no">${i ?? ''}</div>
+    <div class="name"><b>${esc(r.n)}</b><span>${esc(r.t)} · ${esc(r.ind)}${r.flags.length ? ' · 경고 ' + r.flags.length : ''}</span>${miss ? `<span class="miss">${miss.length ? '빠진 까닭: ' + esc(miss.join(', ')) : '지금 조건에 맞는 회사'}</span>` : ''}</div>
+    <div class="badge">${r.moat ? `<span class="chip ${r.moat.replace('+', '-plus')}">${r.moat === 'none' ? '없음' : r.moat}</span>` : '<span class="small">아직 안 읽음</span>'}</div>
+    <div class="rule">${ruler(r)}</div>
+    <div class="num${k === 'moat' ? ' key' : ''}"><small>값/가격</small>${ratioText(r)}</div>
+    <div class="num${k === 'magic' ? ' key' : ''}"><small>이익 수익률</small>${r.ey === Infinity ? '순현금' : pct(r.ey, 1)}</div>
+    <div class="num${k === 'magic' ? ' key' : ''}"><small>자본수익률</small>${r.roc > 9.995 ? '1000%↑' : pct(r.roc)}</div>
+    <div class="num${k === 'cap' ? ' key' : ''}"><small>시가총액</small>${capText(r)}</div></summary></details>`;
+}
+const HEAD = '<div class="head"><div></div><div>회사</div><div>해자</div><div>주가가 요구하는 햇수(◆)와 해자 햇수(┃)</div><div class="num">값/가격</div><div class="num">이익 수익률</div><div class="num">자본수익률</div><div class="num">시가총액</div></div>';
+const table = html => `<div class="rows">${HEAD}${html}</div>`;
+let last;
+function draw() {
+  const o = options(S), got = last = Calc.screen(D.rows, P, o), q = $('find').value.trim().toLowerCase();
+  byKey = new Map(got.all.map(r => [r.k, r]));
+  if (q) return drawFind(q, got, o);
+  const n = got.hit.length, top = S.count ? got.hit.slice(0, S.count) : got.hit;
+  $('count-line').textContent = n ? n > top.length ? `맞는 회사 ${n}곳 가운데 위 ${top.length}곳` : `맞는 회사 ${n}곳` : '맞는 회사가 없습니다';
+  $('list').innerHTML = n ? table(top.map((r, i) => rowHtml(r, i + 1)).join('')) : empty();
+}
+function empty() {                                      // 한 조건만 풀었을 때 몇 곳이 나오는지 알려 준다
+  const loose = [['price', 0, '주가 조건 풀기'], ['moat', 'any', '해자 조건 풀기'], ['skip', [], '경고 있는 회사도 보기'], ['long', false, '초과수익 기간 조건 풀기'], ['firm', false, '나쁜 가정 조건 풀기'], ['industry', '', '모든 업종 보기']]
+    .filter(([k, v]) => String(S[k]) !== String(v)).map(([k, v, t]) => [k, t, Calc.screen(D.rows, P, options({ ...S, [k]: v })).hit.length]).filter(x => x[2]);
+  return `<div class="empty"><p>${loose.length ? '조건 하나를 풀면 나옵니다.' : '시가총액을 낮추거나 조건을 두 가지 이상 풀어 보세요.'}</p>${loose.map(([k, t, n]) => `<button type="button" class="plain" data-loose="${k}">${t} (${n}곳)</button>`).join('')}</div>`;
+}
+function drawFind(q, got, o) {
+  if (!names) names = new Map(D.rows.map(r => [r.k, `${r.n} ${r.t} ${r.en || ''}`.toLowerCase()]));
+  const x = got.all.filter(r => names.get(r.k).includes(q)).slice(0, 30), rank = new Map(got.hit.map((r, i) => [r.k, i + 1]));
+  const lost = (OUT || []).filter(r => `${r[2]} ${r[1]}`.toLowerCase().includes(q)).slice(0, 30);
+  $('count-line').textContent = x.length + lost.length ? `찾은 회사 ${x.length + lost.length}곳` : OUT ? '찾는 회사가 없습니다' : '찾는 중';
+  $('list').innerHTML = (x.length ? table(x.map(r => rowHtml(r, rank.get(r.k), Calc.misses(r, o))).join('')) : '')
+    + (lost.length ? `<h3>스크리너에 들어오지 못한 회사</h3><div class="scroll"><table><tbody>${lost.map(r => `<tr><td><b>${esc(r[2])}</b> <span class="small">${esc(r[1])}</span></td><td style="text-align:left">${esc(r[3])}</td></tr>`).join('')}</tbody></table></div>` : '');
+  if (!OUT) fetch('out.json').then(r => r.json()).then(j => { OUT = j; draw(); }).catch(() => { OUT = []; draw(); });
+}
+function detail(r, d) {
+  const m = d.moat;
+  let a = '', b = r.flags.map(f => `<p class="small"><span class="chip flag">${esc(f)}</span>${esc(FLAGS[f])}</p>`).join('');
+  if (m) {
+    a += `<p>${esc(m.summary)}</p><p class="small">초과수익이 이어질 가능성: 10년 이상 ${m.p10}%, 20년 이상 ${m.p20}% · 확신 ${SURE[m.confidence]} · 해자는 ${TREND[m.trend]}${m.uncertain ? ' · 두 번 물어 답이 갈려 낮은 쪽을 썼습니다' : ''}</p>`;
+    for (const s of m.sources) a += `<div class="src"><p><b>${SOURCES[s.kind]}</b> ${s.strength === 'strong' ? '강함' : '있음'}. ${esc(s.reason)}</p><p><b>반대 근거</b> ${esc(s.against)}</p></div>`;
+    a += `<h3>${r.moat === 'wide' ? 'wide를 잃게 할 까닭' : 'wide가 아닌 까닭'}</h3><p>${esc(m.to_wide)}</p><h3>해자가 무너지는 길</h3><p>${esc(m.break_path)}</p><p><a href="${esc(m.link)}" target="_blank" rel="noopener">읽은 사업보고서 보기</a> <span class="small">접수 ${esc(m.filed)}</span></p>`;
+  } else a += '<p>아직 사업보고서를 읽지 않은 회사입니다.</p>';
+  const unit = r.m === 'US' ? 1e6 : 1e8;
+  b += `<h3>계산에 쓴 가정</h3><p class="small">자본비용 ${pct(r.w + S.dw / 100, 1)} · 성장 연 ${pct(r.g + S.dg / 100, 1)} · 새 투자 수익률 ${pct(r.r)} · 평소 영업이익률 ${pct(d.margin, 1)}${S.de ? `에 이익 ${plus(S.de, '%')}` : ''}${r.recent ? ' · 최근 이익이 이어진다고 보고 계산했습니다' : ''}. 최근 12개월은 ${d.ttm}까지입니다.</p>`;
+  b += `<h3>사업연도별 숫자</h3><div class="scroll"><table><thead><tr><th>끝난 달</th><th>매출(${r.m === 'US' ? '백만 달러' : '억 원'})</th><th>영업이익률</th><th>자본수익률</th></tr></thead><tbody>${d.hist.map(y => `<tr><td>${y[0]}</td><td>${Math.round(y[1] / unit).toLocaleString('ko')}</td><td>${pct(y[2])}</td><td>${y[3] === 'thin' ? '자본 거의 없음' : pct(y[3])}</td></tr>`).join('')}</tbody></table></div>`;
+  b += `<p style="margin-top:12px"><a href="${r.m === 'US' ? 'https://finance.yahoo.com/quote/' + encodeURIComponent(r.s) : 'https://finance.naver.com/item/main.naver?code=' + r.t}" target="_blank" rel="noopener">지금 주가 보기</a></p>`;
+  return `<div class="detail"><div>${a}</div><div>${b}</div></div>`;
+}
+function about() {
+  const c = D.check, f = ['US', 'KR'].map(m => D.funnel[m]), all = f[0][0] + f[1][0];
+  const block = (t, x, open) => `<details${open ? ' open' : ''}><summary>${t}</summary><dl>${x.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></details>`;
+  $('about').innerHTML = block('표의 숫자', [
+    ['해자', 'wide는 자본비용을 넘는 수익이 20년 이상, narrow는 10년 이상 이어질 것으로 본 회사입니다. narrow+는 narrow 가운데 wide 경계에 있는 회사입니다. 계산할 때는 wide 20년, narrow+ 15년, narrow 10년, 없음 3년으로 셉니다.'],
+    ['주가가 요구하는 햇수', '지금 주가를 설명하려면 자본비용을 넘는 수익이 몇 년 이어져야 하는지입니다. 짧을수록 주가에 담긴 기대가 낮습니다.'],
+    ['값/가격', '해자 햇수만큼 초과수익이 이어진다고 보고 계산한 사업 가치를 지금 기업가치로 나눈 값입니다. 100%를 넘으면 해자가 주가의 기대를 받쳐 줍니다.'],
+    ['이익 수익률', '최근 12개월 영업이익을 기업가치로 나눈 값입니다. 높을수록 쌉니다. 현금과 다른 회사 지분이 시가총액과 빚보다 많으면 "순현금"으로 적습니다.'],
+    ['자본수익률', '최근 12개월 영업이익을 영업권을 뺀 투하자본으로 나눈 값입니다. 높을수록 적은 자본으로 많이 법니다.'],
+    ['매직 포뮬러 순위', '이익 수익률 순위와 자본수익률 순위를 더해 작은 순서로 세웁니다. 이 페이지에서는 아래의 질 기준을 통과한 회사 안에서 매기므로 원래 사이트의 목록과 다릅니다.'],
+  ], true) + block('어떤 회사가 들어 있나', [
+    ['질 기준', `상장사 ${all.toLocaleString('ko')}곳에서 최근 5년 가운데 4년 이상 영업흑자이고 자본비용을 넘는 수익을 냈으며, 이자를 넉넉히 갚는 회사를 남겼습니다. 주가까지 잴 수 있는 곳은 미국 ${f[0][1]}곳, 한국 ${f[1][1]}곳입니다.`],
+    ['빠진 업종', '은행·보험·대출·자산운용·리츠와 유틸리티는 같은 자로 잴 수 없어 뺐습니다. 결제망이나 신용평가처럼 수수료로 버는 회사는 넣었습니다.'],
+    ['찾는 회사가 없을 때', '회사 찾기에 이름을 넣으면 빠진 까닭이 나옵니다. 미국 회사는 영어 이름이나 종목 코드로 찾습니다.'],
+  ]) + block('얼마나 믿을 수 있나', [
+    ['질 기준', `2016년까지의 자료로 고른 미국 회사는 2021년에 ${pct(c['통과'][0])}, 2025년에 ${pct(c['통과'][1])}가 자본비용을 넘었습니다. 탈락한 회사는 ${pct(c['탈락'][0])}와 ${pct(c['탈락'][1])}였습니다. 지금까지 상장된 회사만 센 결과라 실제보다 좋게 나왔을 수 있습니다.`],
+    ['해자 등급', '과거 수익률로 검증하지 못했습니다. 인공지능이 사업보고서와 10년 숫자를 읽고 매겼으며, 이때 주가는 보여 주지 않았습니다.'],
+    ['싸 보이는 함정', '맨 위에 있는 회사는 시장이 이익 감소를 예상하는 곳일 때가 많습니다. 경고와 "해자가 무너지는 길"을 먼저 읽어 보세요.'],
+    ['놓치기 쉬운 회사', '이익률이 최근에야 좋아진 회사와 아주 빨리 자라는 회사는 비싸게 나옵니다.'],
+  ]) + block('자료가 바뀌는 때', [
+    ['주가', '거래일마다 장이 끝난 뒤 종가로 갱신합니다. 장중 시세는 아닙니다.'],
+    ['재무와 해자', `${D.date}까지 나온 공시를 썼습니다. 분기마다 새로 계산합니다.`],
+  ]) + block('경고의 뜻', Object.entries(FLAGS));
+}
+const set = (k, v) => { S[k] = v; show(); writeUrl(); draw(); };
+function wire() {
+  $('mode').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.v !== S.mode) { const { market, capUS, capKR, count } = S; S = { ...structuredClone(START[b.dataset.v]), market, capUS, capKR, count }; show(); writeUrl(); draw(); } };
+  for (const id of ['market', 'count', 'moat']) $(id).onclick = e => { const b = e.target.closest('button'); if (b) set(id, id === 'count' ? +b.dataset.v : b.dataset.v); };
+  for (const id of ['capUS', 'capKR']) $(id).oninput = () => set(id, Math.max(0, +$(id).value || 0));
+  for (const id of ['dw', 'dg', 'de']) $(id).oninput = () => set(id, +$(id).value);
+  $('price').oninput = () => set('price', +$('price').value);
+  for (const id of ['order', 'industry']) $(id).oninput = () => set(id, $(id).value);
+  for (const id of BOOL) $(id).onchange = () => set(id, $(id).checked);
+  $('skip').onchange = () => set('skip', [...$('skip').querySelectorAll('input:checked')].map(x => x.value));
+  $('reset').onclick = () => { S = structuredClone(START[S.mode]); show(); writeUrl(); draw(); };
+  $('find').oninput = draw;
+  $('list').onclick = e => { const k = e.target.dataset.loose; if (k) set(k, { price: 0, moat: 'any', skip: [], long: false, firm: false, industry: '' }[k]); };
+  $('list').addEventListener('toggle', async e => {
+    const el = e.target, k = el.dataset.k;
+    if (!k || !el.open || el.querySelector('.detail')) return;
+    try { details[k] ??= await (await fetch(`d/${k}.json`)).json(); } catch { el.insertAdjacentHTML('beforeend', '<p class="detail">자료를 불러오지 못했습니다. 다시 눌러 보세요.</p>'); return; }
+    if (!el.querySelector('.detail')) el.insertAdjacentHTML('beforeend', detail(byKey.get(k), details[k]));
+  }, true);
+  window.onhashchange = () => { S = readUrl(); show(); draw(); };
+}
+(async () => {
+  try {
+    [D, P] = await Promise.all(['companies.json', 'prices.json'].map(async f => { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw 0; return r.json(); }));
+  } catch { $('count-line').textContent = '자료를 불러오지 못했습니다. 새로 고쳐 주세요.'; return; }
+  $('industry').insertAdjacentHTML('beforeend', [...new Set(D.rows.map(r => r.ind))].sort((a, b) => a.localeCompare(b, 'ko')).map(x => `<option>${esc(x)}</option>`).join(''));
+  $('skip').innerHTML = Object.keys(FLAGS).map(f => `<label><input type="checkbox" value="${f}"> ${f}</label>`).join('');
+  $('when').textContent = `주가 기준일 미국 ${P.day.US}, 한국 ${P.day.KR}. 줄을 누르면 해자 근거가 나옵니다.`;
+  S = readUrl(); wire(); show(); draw(); about();
+})();
+</script>
+</body>
+</html>
