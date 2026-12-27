@@ -113,7 +113,7 @@ dl { margin: 0 0 16px; max-width: 46em; } dt { font-weight: 700; margin-top: 12p
       <div class="f half" id="f-kr"><label for="capKR">최소 시가총액(한국)</label><div class="box"><input id="capKR" type="number" min="0" step="100" inputmode="decimal"><span>억 원</span></div></div>
       <div class="f"><span id="l-count">보여 줄 종목 수</span><div class="seg" id="count" role="group" aria-labelledby="l-count"><button type="button" data-v="30">30</button><button type="button" data-v="50">50</button><button type="button" data-v="100">100</button><button type="button" data-v="0">모두</button></div></div>
       <div class="f w6"><span id="l-moat">해자</span><div class="seg" id="moat" role="group" aria-labelledby="l-moat"><button type="button" data-v="any">상관없음</button><button type="button" data-v="narrow">narrow 이상</button><button type="button" data-v="narrow+">narrow+ 이상</button><button type="button" data-v="wide">wide</button></div></div>
-      <div class="f"><label for="price">주가 조건</label><select id="price"><option value="1">해자가 주가를 받쳐 줌</option><option value="0.8">20% 비싼 회사까지</option><option value="0.6">40% 비싼 회사까지</option><option value="0">따지지 않음</option></select></div>
+      <div class="f"><label for="price">주가 조건</label><select id="price"><option value="1">값/가격 100% 이상</option><option value="0.8">80% 이상(조금 비쌈)</option><option value="0.6">60% 이상(꽤 비쌈)</option><option value="0">따지지 않음</option></select></div>
       <div class="f"><label for="order">순서</label><select id="order"><option value="moat">값/가격이 높은 순</option><option value="magic">매직 포뮬러 순위</option><option value="p20">wide에 가까운 순</option><option value="cap">시가총액 순</option></select></div>
     </div>
     <details id="more-set">
