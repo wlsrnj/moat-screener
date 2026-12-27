@@ -8,6 +8,9 @@ near(C.value(10, 0.05, 0.2, 0.1, 1), 10.5 * 0.75 / 1.1 + 10 * 1.05 * (1.05 / 1.1
 near(C.yearsAsked(C.value(10, 0.05, 0.2, 0.1, 12), 10, 0.05, 0.2, 0.1), 12, 1e-6);
 assert.strictEqual(C.yearsAsked(-5, 10, 0.05, 0.2, 0.1), 0);
 assert.strictEqual(C.yearsAsked(50, 10, 0.05, 0.1, 0.1), null);
+// 현금이 시가총액의 대부분이면 시가총액과 견준다. 기업가치가 음수여도 무한대가 아니다
+{ const o = { dw: 0, dg: 0, de: 0 }, m = n => C.measure({ e: 10, g: 0, r: 0.2, w: 0.1, moat: 'narrow', f: [], net: n, op: 13, base: 50 }, { cap: 100, chg: 0 }, o);
+  near(m(-90).ratio, 1.9); near(m(-150).ratio, 2.5); near(m(-50).ratio, 2); assert(m(-90).byCap && !m(-50).byCap); }
 assert.strictEqual(C.yearsAsked(1e6, 10, 0.05, 0.2, 0.1), Infinity);
 
 const base = { market: '', capUS: 0, capKR: 0, moat: 'narrow', order: 'moat', price: 1, skip: [], firm: false, long: false, industry: '', dw: 0, dg: 0, de: 0 };

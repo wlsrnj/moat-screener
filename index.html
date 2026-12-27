@@ -190,7 +190,7 @@ const TREND = { widening: '넓어지는 중', stable: '그대로', narrowing: '�
 const COMMON = { market: '', capUS: 50, capKR: 5000, count: 30, dw: 0, dg: 0, de: 0, industry: '', firm: false };
 const START = {
   moat: { mode: 'moat', ...COMMON, moat: 'narrow', price: 1, order: 'moat', long: true, skip: ['이익 급증', '지주·중복상장'] },
-  magic: { mode: 'magic', ...COMMON, moat: 'any', price: 0, order: 'magic', long: false, skip: [] },
+  magic: { mode: 'magic', ...COMMON, moat: 'any', price: 0, order: 'magic', long: false, skip: ['지주·중복상장'] },
 };
 const NUM = ['capUS', 'capKR', 'count', 'price', 'dw', 'dg', 'de'], BOOL = ['long', 'firm'], TEXT = ['market', 'moat', 'order', 'industry'];
 let S, D, P, OUT = null, byKey = new Map(), names = null;
@@ -231,7 +231,7 @@ const options = s => ({ ...s, capUS: s.capUS * 1e8, capKR: s.capKR * 1e8, dw: s.
 const big = (x, m) => (x < 0 ? '−' : '') + (m === 'US' ? '$' : '₩') + (Math.abs(x) >= 1e12 ? (Math.abs(x) / 1e12).toFixed(m === 'US' ? 2 : 1) + '조' : Math.round(Math.abs(x) / 1e8).toLocaleString('ko') + '억');
 const capText = r => big(r.cap, r.m);
 const yearsText = x => x == null ? '못 잼' : x > 40 ? '40년 넘게' : x < 0.5 ? '0년' : Math.round(x) + '년';
-const ratioText = r => r.ratio == null ? '—' : r.ratio === Infinity ? '순현금' : r.ratio > 10 ? '10배 넘음' : pct(r.ratio);
+const ratioText = r => r.ratio == null ? '—' : r.ratio > 10 ? '10배 넘음' : pct(r.ratio);
 function ruler(r) {
   const X = y => 6 + Math.min(y, 40) / 40 * 228, ask = r.asked, own = r.years;
   let s = '<line x1="6" x2="234" y1="13" y2="13" stroke="var(--hair)" stroke-width="8" stroke-linecap="round"/>';
@@ -299,6 +299,7 @@ function detail(r, d) {
     for (const s of m.sources) a += `<div class="src"><p><b>${SOURCES[s.kind]}</b> ${s.strength === 'strong' ? '강함' : '있음'}. ${esc(s.reason)}</p><p><b>반대 근거</b> ${esc(s.against)}</p></div>`;
     a += `<h3>${r.moat === 'wide' ? 'wide를 잃게 할 까닭' : 'wide가 아닌 까닭'}</h3><p>${esc(m.to_wide)}</p><h3>해자가 무너지는 길</h3><p>${esc(m.break_path)}</p><p><a href="${esc(m.link)}" target="_blank" rel="noopener">읽은 사업보고서 보기</a> <span class="small">접수 ${esc(m.filed)}</span></p>`;
   } else a += '<p>아직 사업보고서를 읽지 않은 회사입니다.</p>';
+  if (d.own) a += `<h3>지분 구조</h3><p class="small">${d.own.others ? `순이익의 약 ${pct(d.own.others)}는 자회사의 다른 주주 몫입니다. 기업가치를 셈할 때 그 몫을 이 회사 주식과 같은 배수로 더했습니다. ` : ''}${d.own.held ? `가진 상장사 주식: ${esc(d.own.held)}.` : ''}</p>`;
   const unit = r.m === 'US' ? 1e6 : 1e8;
   if (r.val != null) b += `<h3>값/가격 계산 과정</h3><div class="scroll"><table><tbody>
     <tr><td>${r.recent ? '최근' : '평소'} 세후 영업이익(1년)</td><td>${big(r.use, r.m)}</td></tr>
@@ -307,7 +308,7 @@ function detail(r, d) {
     <tr><td>시가총액</td><td>${big(r.cap, r.m)}</td></tr>
     <tr><td>${r.net < 0 ? '현금과 지분에서 빚을 뺀 돈을 뺌' : '빚에서 현금과 지분을 뺀 돈을 더함'}</td><td>${big(r.net, r.m)}</td></tr>
     <tr><td><b>가격</b>: 기업가치</td><td><b>${big(r.ev, r.m)}</b></td></tr></tbody></table></div>
-    <p class="small">${r.ev > 0 ? `${big(r.val, r.m)} ÷ ${big(r.ev, r.m)} = ${ratioText(r)}. 이 값${r.net < 0 ? '에 현금과 지분을 더하면' : '에서 빚을 빼면'} 시가총액 ${big(r.val - r.net, r.m)}, 지금의 ${pct((r.val - r.net) / r.cap)}입니다.` : '현금과 지분이 시가총액과 빚보다 많아 비율을 내지 않습니다.'}</p>`;
+    <p class="small">${!r.byCap ? `${big(r.val, r.m)} ÷ ${big(r.ev, r.m)} = ${ratioText(r)}. 이 값${r.net < 0 ? '에 현금과 지분을 더하면' : '에서 빚을 빼면'} 시가총액 ${big(r.val - r.net, r.m)}, 지금의 ${pct((r.val - r.net) / r.cap)}입니다.` : `현금과 지분이 시가총액의 대부분이라 기업가치로 나누면 비율이 부풉니다. 그래서 시가총액과 바로 견줬습니다. (값 + 현금과 지분 − 빚) ${big(r.val - r.net, r.m)} ÷ 시가총액 ${big(r.cap, r.m)} = ${ratioText(r)}.`}</p>`;
   b += `<h3>계산에 쓴 가정</h3><p class="small">자본비용 ${pct(r.w + S.dw / 100, 1)} · 성장 연 ${pct(r.g + S.dg / 100, 1)} · 새 투자 수익률 ${pct(r.r)} · 평소 영업이익률 ${pct(d.margin, 1)}${S.de ? `에 이익 ${plus(S.de, '%')}` : ''}${r.recent ? ' · 최근 이익이 이어진다고 보고 계산했습니다' : ''}. 최근 12개월은 ${d.ttm}까지입니다.</p>`;
   b += `<h3>사업연도별 숫자</h3><div class="scroll"><table><thead><tr><th>끝난 달</th><th>매출(${r.m === 'US' ? '백만 달러' : '억 원'})</th><th>영업이익률</th><th>자본수익률</th></tr></thead><tbody>${d.hist.map(y => `<tr><td>${y[0]}</td><td>${Math.round(y[1] / unit).toLocaleString('ko')}</td><td>${pct(y[2])}</td><td>${y[3] === 'thin' ? '자본 거의 없음' : pct(y[3])}</td></tr>`).join('')}</tbody></table></div>`;
   b += `<p style="margin-top:12px"><a href="${r.m === 'US' ? 'https://finance.yahoo.com/quote/' + encodeURIComponent(r.s) : 'https://finance.naver.com/item/main.naver?code=' + r.t}" target="_blank" rel="noopener">지금 주가 보기</a></p>`;
@@ -321,18 +322,21 @@ function about() {
     ['주가가 요구하는 햇수', '지금 주가를 설명하려면 자본비용을 넘는 수익이 몇 년 이어져야 하는지입니다. 짧을수록 주가에 담긴 기대가 낮습니다. 그림은 표 위의 "막대그래프는 어떻게 읽나요?"에 풀어 두었습니다.'],
     ['값/가격', '해자로 따져 본 사업의 값을 지금 기업가치로 나눈 비율입니다. 자세한 뜻은 표 위의 "값/가격이 무엇인가요?"에 있습니다.'],
     ['평소 이익', '최근 12개월 매출에 평소 영업이익률(최근 3년 평균과 7년 중앙값의 평균)을 곱하고 세금 25%를 뺀 값입니다. 한 해의 호황이나 불황에 덜 흔들립니다. 미국 회사는 연구개발비를 자본으로 잡아 고쳤습니다.'],
-    ['이익 수익률', '최근 12개월 영업이익을 기업가치로 나눈 값입니다. 높을수록 쌉니다. 현금과 다른 회사 지분이 시가총액과 빚보다 많으면 "순현금"으로 적습니다.'],
+    ['이익 수익률', '최근 12개월 영업이익을 기업가치로 나눈 값입니다. 높을수록 쌉니다. 현금과 지분법 투자가 시가총액과 빚보다 많으면 "순현금"으로 적습니다.'],
     ['자본수익률', '최근 12개월 영업이익을 영업권을 뺀 투하자본으로 나눈 값입니다. 높을수록 적은 자본으로 많이 법니다.'],
     ['매직 포뮬러 순위', '이익 수익률 순위와 자본수익률 순위를 더해 작은 순서로 세웁니다. 이 페이지에서는 아래의 질 기준을 통과한 회사 안에서 매기므로 원래 사이트의 목록과 다릅니다.'],
   ], true) + block('어떤 회사가 들어 있나', [
     ['질 기준', `상장사 ${all.toLocaleString('ko')}곳에서 최근 5년 가운데 4년 이상 자본비용을 넘는 수익을 낸 회사를 남겼습니다. 반도체처럼 경기를 타서 햇수가 모자란 회사는 10년과 5년을 각각 합쳐 자본비용을 넘으면 남기고 "경기 민감" 경고를 붙입니다. 주가까지 잴 수 있는 곳은 미국 ${f[0][1]}곳, 한국 ${f[1][1]}곳입니다.`],
     ['시가총액 기본값', '미국 50억 달러, 한국 5,000억 원입니다. 이보다 작은 회사는 거래가 적고, 1년 새 주가가 30% 넘게 떨어진 곳이 훨씬 많았습니다. 칸의 숫자를 바꾸면 더 작은 회사도 볼 수 있습니다.'],
     ['빠진 업종', '은행·보험·대출·자산운용·리츠와 유틸리티는 같은 자로 잴 수 없어 뺐습니다. 결제망이나 신용평가처럼 수수료로 버는 회사는 넣었습니다.'],
+    ['지분 영향이 큰 회사', '삼성물산처럼 가진 상장사 주식이 시가총액의 절반을 넘거나, 이익의 3분의 1 이상이 자회사의 다른 주주 몫이거나, 지분법 회사의 장부가가 시가총액보다 큰 한국 회사는 해자와 값을 매기지 않습니다. 자회사의 강점을 이 회사 것처럼 보여 주게 되기 때문입니다. 이름을 찾으면 가진 회사와 지분율이 나옵니다.'],
     ['건강보험사', '현금과 투자자산은 가입자에게 나갈 보험금 몫이라 여윳돈으로 빼지 않았습니다. 그만큼 다른 곳에서 보는 숫자보다 비싸게 나올 수 있습니다.'],
     ['찾는 회사가 없을 때', '회사 찾기에 이름을 넣으면 빠진 까닭이 나옵니다. 미국 회사는 영어 이름이나 종목 코드로 찾습니다.'],
   ]) + block('얼마나 믿을 수 있나', [
     ['질 기준', `2016년까지의 자료로 고른 미국 회사는 2021년에 ${pct(c['통과'][0])}, 2025년에 ${pct(c['통과'][1])}가 자본비용을 넘었습니다. 탈락한 회사는 ${pct(c['탈락'][0])}와 ${pct(c['탈락'][1])}였습니다. 지금까지 상장된 회사만 센 결과라 실제보다 좋게 나왔을 수 있습니다.`],
     ['해자 등급', '과거 수익률로 검증하지 못했습니다. 인공지능이 사업보고서와 10년 숫자를 읽고 매겼으며, 이때 주가는 보여 주지 않았습니다.'],
+    ['판정 글의 정확도', '2026년 12월 28일에 109곳(기본 목록 49곳과 무작위 60곳)의 글을 다른 인공지능이 사업보고서와 대조했습니다. 판정의 큰 근거가 틀린 곳은 없었고, 31곳에 숫자나 표현의 작은 잘못이 있었습니다. 4곳은 일부만 가진 자회사의 강점을 그 사실을 밝히지 않거나 지나치게 기대어 썼고, 이 때문에 "지분 영향이 큰 회사"를 빼는 기준을 만들었습니다. 사업보고서 원문을 함께 확인하세요.'],
+    ['재무 숫자의 정확도', '같은 날 무작위 30곳의 숫자를 공시 원자료와 따로 대조했습니다. 매출과 영업이익은 모두 맞았습니다. 빚이나 주식 수가 시가총액의 5% 넘게 틀린 곳이 3곳 있었고, 그 가운데 다른 회사에도 있던 결함(몇 해 전 빚을 다시 더함, 없어진 우선주를 셈)은 모두 고쳤습니다. 관심 있는 회사는 빚과 현금을 공시에서 한 번 더 확인하세요.'],
     ['싸 보이는 함정', '맨 위에 있는 회사는 시장이 이익 감소를 예상하는 곳일 때가 많습니다. 경고와 "해자가 무너지는 길"을 먼저 읽어 보세요.'],
     ['놓치기 쉬운 회사', '이익률이 최근에야 좋아진 회사와 아주 빨리 자라는 회사는 비싸게 나옵니다.'],
   ]) + block('자료가 바뀌는 때', [

@@ -26,6 +26,7 @@
     }
     return Infinity;
   }
+  const THIN = 0.2;                                     // 기업가치가 시가총액의 20%에 못 미치면 비율이 부풀므로 시가총액과 바로 견준다
   /* 회사 하나를 지금 시가총액과 고른 가정으로 잰다 */
   function measure(c, price, o) {
     const ev = price.cap + c.net, g = c.g + o.dg, w = c.w + o.dw, years = c.moat ? YEARS[c.moat] : null;
@@ -33,7 +34,7 @@
       const E = e * (1 + o.de) * (1 + x.de), G = g + x.dg, W = w + x.dw;
       const asked = yearsAsked(ev, E, G, c.r, W);
       const val = years == null || asked == null ? null : value(E, G, c.r, W, years);
-      return { asked, val, use: E, ratio: val == null ? null : ev <= 0 ? Infinity : val / ev };
+      return { asked, val, use: E, ratio: val == null ? null : ev < THIN * price.cap ? (val - c.net) / price.cap : val / ev };
     };
     const flat = { dw: 0, dg: 0, de: 0 };
     let got = one(c.e, flat), use = c.e, recent = false;
@@ -42,7 +43,7 @@
       if (x.ratio >= 1) { got = x; use = c.er; recent = true; }
     }
     const flags = price.chg != null && price.chg < DROP ? c.f.concat('주가 급락') : c.f;
-    return Object.assign({}, c, got, { ev, cap: price.cap, years, recent, flags, firm: one(use, TOUGH).ratio >= 1,
+    return Object.assign({}, c, got, { ev, byCap: ev < THIN * price.cap, cap: price.cap, years, recent, flags, firm: one(use, TOUGH).ratio >= 1,
       ey: ev > 0 ? c.op / ev : Infinity, roc: c.base == null ? Infinity : c.op / c.base });
   }
   /* 매직 포뮬러식 순위: 이익 수익률 순위와 자본수익률 순위를 더한다(같은 값은 같은 순위) */
