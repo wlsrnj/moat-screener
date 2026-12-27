@@ -161,7 +161,7 @@ const FLAGS = {
 };
 const SOURCES = { switching: '전환비용', network: '네트워크 효과', intangible: '브랜드·특허·인허가', cost: '원가 우위', scale: '효율적 규모' };
 const TREND = { widening: '넓어지는 중', stable: '그대로', narrowing: '좁아지는 중' }, SURE = { high: '높음', medium: '중간', low: '낮음' };
-const COMMON = { market: '', capUS: 10, capKR: 1000, count: 30, dw: 0, dg: 0, de: 0, industry: '', firm: false };
+const COMMON = { market: '', capUS: 50, capKR: 5000, count: 30, dw: 0, dg: 0, de: 0, industry: '', firm: false };
 const START = {
   moat: { mode: 'moat', ...COMMON, moat: 'narrow', price: 1, order: 'moat', long: true, skip: ['이익 급증', '지주·중복상장'] },
   magic: { mode: 'magic', ...COMMON, moat: 'any', price: 0, order: 'magic', long: false, skip: [] },
@@ -278,6 +278,7 @@ function about() {
     ['매직 포뮬러 순위', '이익 수익률 순위와 자본수익률 순위를 더해 작은 순서로 세웁니다. 이 페이지에서는 아래의 질 기준을 통과한 회사 안에서 매기므로 원래 사이트의 목록과 다릅니다.'],
   ], true) + block('어떤 회사가 들어 있나', [
     ['질 기준', `상장사 ${all.toLocaleString('ko')}곳에서 최근 5년 가운데 4년 이상 영업흑자이고 자본비용을 넘는 수익을 냈으며, 이자를 넉넉히 갚는 회사를 남겼습니다. 주가까지 잴 수 있는 곳은 미국 ${f[0][1]}곳, 한국 ${f[1][1]}곳입니다.`],
+    ['시가총액 기본값', '미국 50억 달러, 한국 5,000억 원입니다. 이보다 작은 회사는 거래가 적고, 1년 새 주가가 30% 넘게 떨어진 곳이 훨씬 많았습니다. 칸의 숫자를 바꾸면 더 작은 회사도 볼 수 있습니다.'],
     ['빠진 업종', '은행·보험·대출·자산운용·리츠와 유틸리티는 같은 자로 잴 수 없어 뺐습니다. 결제망이나 신용평가처럼 수수료로 버는 회사는 넣었습니다.'],
     ['찾는 회사가 없을 때', '회사 찾기에 이름을 넣으면 빠진 까닭이 나옵니다. 미국 회사는 영어 이름이나 종목 코드로 찾습니다.'],
   ]) + block('얼마나 믿을 수 있나', [
