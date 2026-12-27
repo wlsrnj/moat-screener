@@ -32,7 +32,8 @@
     const one = (e, x) => {
       const E = e * (1 + o.de) * (1 + x.de), G = g + x.dg, W = w + x.dw;
       const asked = yearsAsked(ev, E, G, c.r, W);
-      return { asked, ratio: years == null || asked == null ? null : ev <= 0 ? Infinity : value(E, G, c.r, W, years) / ev };
+      const val = years == null || asked == null ? null : value(E, G, c.r, W, years);
+      return { asked, val, use: E, ratio: val == null ? null : ev <= 0 ? Infinity : val / ev };
     };
     const flat = { dw: 0, dg: 0, de: 0 };
     let got = one(c.e, flat), use = c.e, recent = false;

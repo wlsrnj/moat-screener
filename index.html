@@ -57,6 +57,7 @@ fieldset { border: 0; padding: 0; margin: 0 0 12px; } .checks { display: flex; f
 .sum { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 12px; }
 .sum input { max-width: 280px; }
 .sum > div { flex: 1 1 360px; } .sum > div + div { flex: 0 1 280px; }
+.what { background: var(--surface); border-radius: 8px; padding: 0 16px; margin-bottom: 16px; } .what summary { cursor: pointer; font-weight: 600; color: var(--deep); padding: 9px 0; min-height: 44px; } .what p { margin: 0 0 8px; }
 .rows { border-top: 2px solid var(--deep); }
 .head, .row > summary { display: grid; grid-template-columns: 32px minmax(150px, 1.6fr) 76px minmax(190px, 1.7fr) 74px 84px 84px 92px; gap: 12px; align-items: center; }
 .head { font-size: 13px; font-weight: 600; color: var(--ink2); padding: 6px 0; border-bottom: 1px solid var(--hair); line-height: 1.35; }
@@ -132,6 +133,15 @@ dl { margin: 0 0 16px; max-width: 46em; } dt { font-weight: 700; margin-top: 12p
 
   <section aria-labelledby="count-line">
     <div class="sum"><div><h2 id="count-line" aria-live="polite">불러오는 중</h2><p class="small" id="when"></p></div><div><input type="search" id="find" placeholder="회사 이름이나 종목 코드" aria-label="회사 찾기"></div></div>
+    <details class="what"><summary>값/가격이 무엇인가요?</summary>
+      <p><b>해자로 따져 본 사업의 값을 지금 시장이 매긴 가격으로 나눈 비율</b>입니다. 100%보다 크면 해자가 지금 주가를 받쳐 주고, 작으면 주가가 해자보다 더 긴 성공을 기대하고 있습니다.</p>
+      <dl>
+        <dt>값</dt><dd>평소 버는 세후 영업이익이 해자 햇수 동안(wide 20년, narrow+ 15년, narrow 10년, 없음 3년) 자본비용보다 높은 수익을 내며 자란다고 봅니다. 그 뒤에는 자라도 값이 더 늘지 않는다고 보고, 앞으로 남길 현금을 자본비용으로 할인해 모두 더합니다.</dd>
+        <dt>가격</dt><dd>회사를 통째로 살 때 드는 돈인 기업가치입니다. 시가총액에 빚과 자회사의 남의 몫을 더하고, 현금과 다른 회사 지분을 뺍니다.</dd>
+        <dt>예</dt><dd>값이 130억, 가격이 100억이면 130%입니다. 값이 70억이면 70%이고, 해자가 받쳐 주는 것보다 비싸게 팔리고 있다는 뜻입니다.</dd>
+        <dt>주의</dt><dd>목표 주가나 예상 수익률이 아닙니다. 해자 등급이 한 단계 다르거나 자본비용이 1%포인트만 달라도 크게 바뀝니다. 200%를 넘으면 아주 싸다기보다 시장이 이익 감소를 걱정하는 경우가 많습니다.</dd>
+      </dl>
+      <p>줄을 누르면 그 회사의 실제 숫자로 계산한 과정이 나옵니다.</p></details>
     <div id="list"></div>
   </section>
 
@@ -202,7 +212,8 @@ function show() {                                       // 고른 조건을 화�
   $('changed').textContent = n ? n + '개 바꿈' : '';
 }
 const options = s => ({ ...s, capUS: s.capUS * 1e8, capKR: s.capKR * 1e8, dw: s.dw / 100, dg: s.dg / 100, de: s.de / 100 });
-const capText = r => (r.m === 'US' ? '$' : '₩') + (r.cap >= 1e12 ? (r.cap / 1e12).toFixed(r.m === 'US' ? 2 : 1) + '조' : Math.round(r.cap / 1e8).toLocaleString('ko') + '억');
+const big = (x, m) => (x < 0 ? '−' : '') + (m === 'US' ? '$' : '₩') + (Math.abs(x) >= 1e12 ? (Math.abs(x) / 1e12).toFixed(m === 'US' ? 2 : 1) + '조' : Math.round(Math.abs(x) / 1e8).toLocaleString('ko') + '억');
+const capText = r => big(r.cap, r.m);
 const yearsText = x => x == null ? '못 잼' : x > 40 ? '40년 넘게' : x < 0.5 ? '0년' : Math.round(x) + '년';
 const ratioText = r => r.ratio == null ? '—' : r.ratio === Infinity ? '순현금' : pct(r.ratio);
 function ruler(r) {
@@ -261,6 +272,14 @@ function detail(r, d) {
     a += `<h3>${r.moat === 'wide' ? 'wide를 잃게 할 까닭' : 'wide가 아닌 까닭'}</h3><p>${esc(m.to_wide)}</p><h3>해자가 무너지는 길</h3><p>${esc(m.break_path)}</p><p><a href="${esc(m.link)}" target="_blank" rel="noopener">읽은 사업보고서 보기</a> <span class="small">접수 ${esc(m.filed)}</span></p>`;
   } else a += '<p>아직 사업보고서를 읽지 않은 회사입니다.</p>';
   const unit = r.m === 'US' ? 1e6 : 1e8;
+  if (r.val != null) b += `<h3>값/가격 계산 과정</h3><div class="scroll"><table><tbody>
+    <tr><td>${r.recent ? '최근' : '평소'} 세후 영업이익(1년)</td><td>${big(r.use, r.m)}</td></tr>
+    <tr><td>초과수익이 이어지는 햇수</td><td>${r.years}년</td></tr>
+    <tr><td><b>값</b>: 앞으로 남길 현금을 할인한 합</td><td><b>${big(r.val, r.m)}</b></td></tr>
+    <tr><td>시가총액</td><td>${big(r.cap, r.m)}</td></tr>
+    <tr><td>${r.net < 0 ? '현금과 지분에서 빚을 뺀 돈을 뺌' : '빚에서 현금과 지분을 뺀 돈을 더함'}</td><td>${big(r.net, r.m)}</td></tr>
+    <tr><td><b>가격</b>: 기업가치</td><td><b>${big(r.ev, r.m)}</b></td></tr></tbody></table></div>
+    <p class="small">${r.ev > 0 ? `${big(r.val, r.m)} ÷ ${big(r.ev, r.m)} = ${ratioText(r)}. 이 값${r.net < 0 ? '에 현금과 지분을 더하면' : '에서 빚을 빼면'} 시가총액은 ${big(r.val - r.net, r.m)}로, 지금의 ${pct((r.val - r.net) / r.cap)}입니다.` : '현금과 지분이 시가총액과 빚보다 많아 비율을 내지 않습니다.'}</p>`;
   b += `<h3>계산에 쓴 가정</h3><p class="small">자본비용 ${pct(r.w + S.dw / 100, 1)} · 성장 연 ${pct(r.g + S.dg / 100, 1)} · 새 투자 수익률 ${pct(r.r)} · 평소 영업이익률 ${pct(d.margin, 1)}${S.de ? `에 이익 ${plus(S.de, '%')}` : ''}${r.recent ? ' · 최근 이익이 이어진다고 보고 계산했습니다' : ''}. 최근 12개월은 ${d.ttm}까지입니다.</p>`;
   b += `<h3>사업연도별 숫자</h3><div class="scroll"><table><thead><tr><th>끝난 달</th><th>매출(${r.m === 'US' ? '백만 달러' : '억 원'})</th><th>영업이익률</th><th>자본수익률</th></tr></thead><tbody>${d.hist.map(y => `<tr><td>${y[0]}</td><td>${Math.round(y[1] / unit).toLocaleString('ko')}</td><td>${pct(y[2])}</td><td>${y[3] === 'thin' ? '자본 거의 없음' : pct(y[3])}</td></tr>`).join('')}</tbody></table></div>`;
   b += `<p style="margin-top:12px"><a href="${r.m === 'US' ? 'https://finance.yahoo.com/quote/' + encodeURIComponent(r.s) : 'https://finance.naver.com/item/main.naver?code=' + r.t}" target="_blank" rel="noopener">지금 주가 보기</a></p>`;
@@ -272,7 +291,8 @@ function about() {
   $('about').innerHTML = block('표의 숫자', [
     ['해자', 'wide는 자본비용을 넘는 수익이 20년 이상, narrow는 10년 이상 이어질 것으로 본 회사입니다. narrow+는 narrow 가운데 wide 경계에 있는 회사입니다. 계산할 때는 wide 20년, narrow+ 15년, narrow 10년, 없음 3년으로 셉니다.'],
     ['주가가 요구하는 햇수', '지금 주가를 설명하려면 자본비용을 넘는 수익이 몇 년 이어져야 하는지입니다. 짧을수록 주가에 담긴 기대가 낮습니다.'],
-    ['값/가격', '해자 햇수만큼 초과수익이 이어진다고 보고 계산한 사업 가치를 지금 기업가치로 나눈 값입니다. 100%를 넘으면 해자가 주가의 기대를 받쳐 줍니다.'],
+    ['값/가격', '해자로 따져 본 사업의 값을 지금 기업가치로 나눈 비율입니다. 자세한 뜻은 표 위의 "값/가격이 무엇인가요?"에 있습니다.'],
+    ['평소 이익', '최근 12개월 매출에 평소 영업이익률(최근 3년 평균과 7년 중앙값의 평균)을 곱하고 세금 25%를 뺀 값입니다. 한 해의 호황이나 불황에 덜 흔들립니다. 미국 회사는 연구개발비를 자본으로 잡아 고쳤습니다.'],
     ['이익 수익률', '최근 12개월 영업이익을 기업가치로 나눈 값입니다. 높을수록 쌉니다. 현금과 다른 회사 지분이 시가총액과 빚보다 많으면 "순현금"으로 적습니다.'],
     ['자본수익률', '최근 12개월 영업이익을 영업권을 뺀 투하자본으로 나눈 값입니다. 높을수록 적은 자본으로 많이 법니다.'],
     ['매직 포뮬러 순위', '이익 수익률 순위와 자본수익률 순위를 더해 작은 순서로 세웁니다. 이 페이지에서는 아래의 질 기준을 통과한 회사 안에서 매기므로 원래 사이트의 목록과 다릅니다.'],
