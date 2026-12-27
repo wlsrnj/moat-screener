@@ -183,6 +183,7 @@ const FLAGS = {
   '리스 어림': '리스부채를 해마다 갚은 돈으로 어림했습니다.',
   '차입 어림': '금융부채를 모두 차입으로 보았습니다. 실제보다 클 수 있습니다.',
   '사업 분리': '최근 사업을 떼어 내 과거 숫자에 떼어 낸 사업이 섞여 있습니다.',
+  '금융 제외': '자동차 할부금융 부문의 매출·이익·빚을 떼고 본업만 쟀습니다. 떼어 낸 금융 부문은 장부 가치로 쳤습니다.',
 };
 const SOURCES = { switching: '전환비용', network: '네트워크 효과', intangible: '브랜드·특허·인허가', cost: '원가 우위', scale: '효율적 규모' };
 const TREND = { widening: '넓어지는 중', stable: '그대로', narrowing: '좁아지는 중' }, SURE = { high: '높음', medium: '중간', low: '낮음' };
@@ -230,7 +231,7 @@ const options = s => ({ ...s, capUS: s.capUS * 1e8, capKR: s.capKR * 1e8, dw: s.
 const big = (x, m) => (x < 0 ? '−' : '') + (m === 'US' ? '$' : '₩') + (Math.abs(x) >= 1e12 ? (Math.abs(x) / 1e12).toFixed(m === 'US' ? 2 : 1) + '조' : Math.round(Math.abs(x) / 1e8).toLocaleString('ko') + '억');
 const capText = r => big(r.cap, r.m);
 const yearsText = x => x == null ? '못 잼' : x > 40 ? '40년 넘게' : x < 0.5 ? '0년' : Math.round(x) + '년';
-const ratioText = r => r.ratio == null ? '—' : r.ratio === Infinity ? '순현금' : pct(r.ratio);
+const ratioText = r => r.ratio == null ? '—' : r.ratio === Infinity ? '순현금' : r.ratio > 10 ? '10배 넘음' : pct(r.ratio);
 function ruler(r) {
   const X = y => 6 + Math.min(y, 40) / 40 * 228, ask = r.asked, own = r.years;
   let s = '<line x1="6" x2="234" y1="13" y2="13" stroke="var(--hair)" stroke-width="8" stroke-linecap="round"/>';
