@@ -70,7 +70,7 @@ fieldset { border: 0; padding: 0; margin: 0 0 12px; } .checks { display: flex; f
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .num small { display: none; }
 .num.key { font-weight: 700; }
 .chip { display: inline-block; font-size: 13px; font-weight: 700; line-height: 22px; padding: 0 9px; border-radius: 99px; white-space: nowrap; }
-.wide { background: var(--deep); color: #fff; } .narrow { background: var(--tint); color: var(--deep); } .narrow-plus { color: var(--deep); box-shadow: inset 0 0 0 2px var(--accent); } .none { background: var(--hair); }
+.wide { background: var(--deep); color: #fff; } .narrow { background: var(--tint); color: var(--deep); } .narrow-plus { color: var(--deep); box-shadow: inset 0 0 0 2px var(--accent); } .none { background: var(--hair); } .near { color: var(--deep); box-shadow: inset 0 0 0 1px var(--tint); }
 .p10 { display: block; font-size: 12px; line-height: 1.3; color: var(--muted); margin-top: 3px; }
 .flag { background: var(--warn-tint); color: var(--warn-ink); font-weight: 600; margin-right: 6px; }
 .ruler { display: block; width: 100%; max-width: 300px; height: auto; }
@@ -116,7 +116,7 @@ dl { margin: 0 0 16px; max-width: 46em; } dt { font-weight: 700; margin-top: 12p
       <div class="f half" id="f-us"><label for="capUS">최소 시가총액(미국)</label><div class="box"><input id="capUS" type="number" min="0" step="1" inputmode="decimal"><span>억 달러</span></div></div>
       <div class="f half" id="f-kr"><label for="capKR">최소 시가총액(한국)</label><div class="box"><input id="capKR" type="number" min="0" step="100" inputmode="decimal"><span>억 원</span></div></div>
       <div class="f"><span id="l-count">보여 줄 종목 수</span><div class="seg" id="count" role="group" aria-labelledby="l-count"><button type="button" data-v="30">30</button><button type="button" data-v="50">50</button><button type="button" data-v="100">100</button><button type="button" data-v="0">모두</button></div></div>
-      <div class="f w6"><span id="l-moat">해자</span><div class="seg" id="moat" role="group" aria-labelledby="l-moat"><button type="button" data-v="any">상관없음</button><button type="button" data-v="narrow">narrow 이상</button><button type="button" data-v="narrow+">narrow+ 이상</button><button type="button" data-v="wide">wide</button></div></div>
+      <div class="f w6"><span id="l-moat">해자</span><div class="seg" id="moat" role="group" aria-labelledby="l-moat"><button type="button" data-v="any">상관없음</button><button type="button" data-v="near">경계 이상</button><button type="button" data-v="narrow">narrow 이상</button><button type="button" data-v="narrow+">narrow+ 이상</button><button type="button" data-v="wide">wide</button></div></div>
       <div class="f"><label for="price">주가 조건</label><select id="price"><option value="1">값/가격 100% 이상</option><option value="0.8">80% 이상(조금 비쌈)</option><option value="0.6">60% 이상(꽤 비쌈)</option><option value="0">따지지 않음</option></select></div>
       <div class="f"><label for="order">순서</label><select id="order"><option value="moat">값/가격이 높은 순</option><option value="magic">매직 포뮬러 순위</option><option value="p20">wide에 가까운 순</option><option value="cap">시가총액 순</option></select></div>
     </div>
@@ -128,7 +128,7 @@ dl { margin: 0 0 16px; max-width: 46em; } dt { font-weight: 700; margin-top: 12p
         <div><label for="de">평소 이익 <output id="o-de"></output></label><input id="de" type="range" min="-30" max="30" step="5"></div>
       </div>
       <div class="fields"><div class="f"><label for="industry">업종</label><select id="industry"><option value="">모든 업종</option></select></div></div>
-      <fieldset style="margin-top:16px"><legend>더 엄하게 보기</legend><div class="checks"><label><input type="checkbox" id="long"> 10년 가까이 초과수익을 낸 회사만(경기 민감 회사는 10년을 합쳐 봄)</label><label><input type="checkbox" id="firm"> 가정을 나쁘게 잡아도 남는 회사만</label></div></fieldset>
+      <fieldset style="margin-top:16px"><legend>더 엄하게 보기</legend><div class="checks"><label><input type="checkbox" id="long"> 10년 가까이 초과수익을 낸 회사만(불황이 섞였으면 10년을 합쳐 봄)</label><label><input type="checkbox" id="firm"> 가정을 나쁘게 잡아도 남는 회사만</label></div></fieldset>
       <fieldset><legend>이런 경고가 있으면 빼기</legend><div class="checks" id="skip"></div></fieldset>
       <button type="button" class="plain" id="reset">처음 조건으로</button>
     </details>
@@ -139,7 +139,7 @@ dl { margin: 0 0 16px; max-width: 46em; } dt { font-weight: 700; margin-top: 12p
     <details class="what"><summary>값/가격이 무엇인가요?</summary>
       <p><b>해자로 따져 본 사업의 값을 지금 시장이 매긴 가격으로 나눈 비율</b>입니다. 100%보다 크면 해자가 지금 주가를 받쳐 주고, 작으면 주가가 해자보다 더 긴 성공을 기대하고 있습니다.</p>
       <dl>
-        <dt>값</dt><dd>평소 버는 세후 영업이익이 해자 햇수 동안(wide 20년, narrow+ 15년, narrow 10년, 없음 3년) 자본비용보다 높은 수익을 내며 자란다고 봅니다. 그 뒤에는 자라도 값이 더 늘지 않는다고 보고, 앞으로 남길 현금을 자본비용으로 할인해 모두 더합니다.</dd>
+        <dt>값</dt><dd>평소 버는 세후 영업이익이 해자 햇수 동안(wide 20년, narrow+ 15년, narrow 10년, 경계 8~9년, 없음 3~7년) 자본비용보다 높은 수익을 내며 자란다고 봅니다. 그 뒤에는 자라도 값이 더 늘지 않는다고 보고, 앞으로 남길 현금을 자본비용으로 할인해 모두 더합니다.</dd>
         <dt>가격</dt><dd>회사를 통째로 살 때 드는 돈인 기업가치입니다. 시가총액에 빚과 자회사의 남의 몫을 더하고, 현금과 다른 회사 지분을 뺍니다.</dd>
         <dt>예</dt><dd>값이 130억, 가격이 100억이면 130%입니다. 값이 70억이면 70%이고, 해자가 받쳐 주는 것보다 비싸게 팔리고 있다는 뜻입니다.</dd>
         <dt>주의</dt><dd>목표 주가나 예상 수익률이 아닙니다. 해자 등급이 한 단계 다르거나 자본비용이 1%포인트만 달라도 크게 바뀝니다. 200%를 넘으면 아주 싸다기보다 시장이 이익 감소를 걱정하는 경우가 많습니다.</dd>
@@ -149,7 +149,7 @@ dl { margin: 0 0 16px; max-width: 46em; } dt { font-weight: 700; margin-top: 12p
       <p><b>장사 잘되는 가게를 권리금 주고 넘겨받는다고 생각해 보세요.</b> 단골과 좋은 자리 덕에 남들보다 더 버는 가게입니다. 그 덕이 몇 년이나 갈지가 권리금을 정합니다.</p>
       <dl>
         <dt>◆ 주가가 요구하는 햇수</dt><dd>파는 사람이 부른 값에 깔린 햇수입니다. "앞으로 이만큼은 남들보다 잘 벌어야 이 값이 맞다"는 뜻입니다. 왼쪽에 있을수록 기대가 낮은 값입니다.</dd>
-        <dt>┃ 해자 햇수</dt><dd>그 가게의 강점이 버텨 줄 것으로 본 햇수입니다. wide 20년, narrow+ 15년, narrow 10년, 없음 3년으로 칩니다.</dd>
+        <dt>┃ 해자 햇수</dt><dd>그 가게의 강점이 버텨 줄 것으로 본 햇수입니다. wide 20년, narrow+ 15년, narrow 10년으로 칩니다. 경계와 없음은 10년 갈 가능성이 낮을수록 9년에서 3년까지 줄입니다.</dd>
         <dt>색칠한 부분</dt><dd>두 햇수의 차이입니다. <b>파란색은 여유</b>(강점이 요구보다 오래감), <b>빨간색은 모자람</b>(요구가 강점보다 긺)입니다. 회색은 0년부터 40년까지의 눈금 바탕일 뿐입니다.</dd>
       </dl>
       <div class="samples" id="samples"></div>
@@ -203,7 +203,7 @@ function readUrl() {
   for (const k of TEXT) if (q.has(k)) s[k] = q.get(k);
   if (q.has('skip')) s.skip = q.get('skip').split(',').filter(f => FLAGS[f]);
   if (!['', 'US', 'KR'].includes(s.market)) s.market = '';
-  if (!['any', 'narrow', 'narrow+', 'wide'].includes(s.moat)) s.moat = 'narrow';
+  if (!['any', 'near', 'narrow', 'narrow+', 'wide'].includes(s.moat)) s.moat = 'narrow';
   if (!['moat', 'magic', 'p20', 'cap'].includes(s.order)) s.order = 'moat';
   if (s.industry && !D.rows.some(r => r.ind === s.industry)) s.industry = '';
   return s;
@@ -258,7 +258,7 @@ function rowHtml(r, i, miss) {
   return `<details class="row" data-k="${r.k}"><summary>
     <div class="no">${i ?? ''}</div>
     <div class="name"><b>${esc(r.n)}</b><span>${esc(r.t)} · ${esc(r.ind)}${r.flags.length ? ' · 경고 ' + r.flags.length : ''}</span>${r.recent ? '<span class="miss">최근의 높은 이익이 이어진다고 볼 때의 값</span>' : ''}${miss ? `<span class="miss">${miss.length ? '빠진 까닭: ' + esc(miss.join(', ')) : '지금 조건에 맞는 회사'}</span>` : ''}</div>
-    <div class="badge">${r.moat ? `<span class="chip ${r.moat.replace('+', '-plus')}">${r.moat === 'none' ? '없음' : r.moat}</span>${r.moat === 'none' && r.p10 != null ? `<span class="p10">10년 갈 가능성 ${r.p10}%</span>` : ''}` : '<span class="small">아직 안 읽음</span>'}</div>
+    <div class="badge">${r.moat ? `<span class="chip ${Calc.tier(r).replace('+', '-plus')}">${{ none: '없음', near: '경계' }[Calc.tier(r)] || r.moat}</span>${r.moat === 'none' && r.p10 != null ? `<span class="p10">10년 갈 가능성 ${r.p10}%</span>` : ''}` : '<span class="small">아직 안 읽음</span>'}</div>
     <div class="rule">${ruler(r)}<div class="gapline">${gapText(r)}</div></div>
     <div class="num${k === 'moat' ? ' key' : ''}"><small>값/가격</small>${ratioText(r)}</div>
     <div class="num${k === 'magic' ? ' key' : ''}"><small>이익 수익률</small>${r.ey === Infinity ? '순현금' : pct(r.ey, 1)}</div>
@@ -318,7 +318,8 @@ function about() {
   const c = D.check, f = ['US', 'KR'].map(m => D.funnel[m]), all = f[0][0] + f[1][0];
   const block = (t, x, open) => `<details${open ? ' open' : ''}><summary>${t}</summary><dl>${x.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></details>`;
   $('about').innerHTML = block('표의 숫자', [
-    ['해자', 'wide는 자본비용을 넘는 수익이 20년 이상, narrow는 10년 이상 이어질 것으로 본 회사입니다. narrow+는 narrow 가운데 wide 경계에 있는 회사입니다. "없음"은 나쁜 회사라는 뜻이 아니라 초과수익이 10년 넘게 이어질 가능성을 60%까지 보지 못했다는 뜻이며, 그 가능성을 배지 아래에 적었습니다. 계산할 때는 wide 20년, narrow+ 15년, narrow 10년, 없음 3년으로 셉니다.'],
+    ['해자', 'wide는 자본비용을 넘는 수익이 20년 이상, narrow는 10년 이상 이어질 것으로 본 회사입니다. narrow+는 narrow 가운데 wide 경계에 있는 회사입니다. narrow는 초과수익이 10년 넘게 이어질 가능성이 60% 이상일 때 줍니다. "경계"는 그 가능성이 50~59%로 narrow 바로 아래인 회사이고, "없음"은 50%에 못 미친 회사입니다. 둘 다 나쁜 회사라는 뜻은 아니며, 가능성을 배지 아래에 적었습니다. 계산할 때는 wide 20년, narrow+ 15년, narrow 10년으로 세고, 그 아래는 가능성에 따라 9년에서 3년까지 줄입니다. 가능성은 정확한 확률이 아니라 회사끼리 견주는 점수로 보세요. 묻는 말을 바꾸면 10점쯤 움직이므로 경계와 narrow는 크게 다르지 않습니다.'],
+    ['기술력과 해자', '기술이나 설비가 대단하다고 바로 해자로 보지는 않습니다. 경쟁자도 비슷한 기술과 설비를 갖추면 제품값이 내려가 이익이 남지 않기 때문입니다. 거꾸로 전환비용이 없어도 상표나 원가 덕분에 오래 비싸게 팔거나 싸게 만들면 해자입니다. 어느 업종이든 "그 덕분에 자본비용을 넘는 수익이 이어지는가" 하나로 잽니다.'],
     ['주가가 요구하는 햇수', '지금 주가를 설명하려면 자본비용을 넘는 수익이 몇 년 이어져야 하는지입니다. 짧을수록 주가에 담긴 기대가 낮습니다. 그림은 표 위의 "막대그래프는 어떻게 읽나요?"에 풀어 두었습니다.'],
     ['값/가격', '해자로 따져 본 사업의 값을 지금 기업가치로 나눈 비율입니다. 자세한 뜻은 표 위의 "값/가격이 무엇인가요?"에 있습니다.'],
     ['평소 이익', '최근 12개월 매출에 평소 영업이익률(최근 3년 평균과 7년 중앙값의 평균)을 곱하고 세금 25%를 뺀 값입니다. 한 해의 호황이나 불황에 덜 흔들립니다. 미국 회사는 연구개발비를 자본으로 잡아 고쳤습니다.'],

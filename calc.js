@@ -2,7 +2,9 @@
 (function (root) {
   const CEILING = 40;                                   // 요구 햇수를 재는 상한(년)
   const TOUGH = { dw: 0.01, dg: -0.02, de: -0.10 };     // 나쁜 가정: 자본비용 +1%p, 성장 −2%p, 이익 −10%
-  const RANK = { none: 0, narrow: 1, 'narrow+': 2, wide: 3 };
+  const RANK = { none: 0, near: 0.5, narrow: 1, 'narrow+': 2, wide: 3 }, NEAR = 50;
+  /* 화면의 등급. near(경계)는 10년 갈 가능성이 50% 이상이지만 narrow 문턱 60%에 못 미친 '없음'이다 */
+  const tier = c => c.moat === 'none' && c.p10 >= NEAR ? 'near' : c.moat;
   const YEARS = { none: 3, narrow: 10, 'narrow+': 15, wide: 20 };
   const DROP = -0.30;
 
@@ -29,7 +31,7 @@
   const THIN = 0.2;                                     // 기업가치가 시가총액의 20%에 못 미치면 비율이 부풀므로 시가총액과 바로 견준다
   /* 회사 하나를 지금 시가총액과 고른 가정으로 잰다 */
   function measure(c, price, o) {
-    const ev = price.cap + c.net, g = c.g + o.dg, w = c.w + o.dw, years = c.moat ? YEARS[c.moat] : null;
+    const ev = price.cap + c.net, g = c.g + o.dg, w = c.w + o.dw, years = c.moat ? c.y ?? YEARS[c.moat] : null;
     const one = (e, x) => {
       const E = e * (1 + o.de) * (1 + x.de), G = g + x.dg, W = w + x.dw;
       const asked = yearsAsked(ev, E, G, c.r, W);
@@ -61,7 +63,7 @@
     const out = [];
     if (o.market && x.m !== o.market) out.push('다른 시장');
     if (x.cap < (x.m === 'US' ? o.capUS : o.capKR)) out.push('시가총액이 작음');
-    if (o.moat !== 'any' && !(RANK[x.moat] >= RANK[o.moat])) out.push(x.moat ? '해자 ' + (x.moat === 'none' ? '없음' : x.moat) : '해자를 아직 읽지 않음');
+    if (o.moat !== 'any' && !(RANK[tier(x)] >= RANK[o.moat])) out.push(x.moat ? '해자 ' + ({ none: '없음', near: '경계' }[tier(x)] || x.moat) : '해자를 아직 읽지 않음');
     if (o.price && !(x.ratio >= o.price)) out.push(x.years == null ? '해자 햇수를 모름' : '주가가 비쌈');
     if (o.long && !x.long) out.push('초과수익이 오래 이어지지 않음');
     if (o.firm && !x.firm) out.push('가정을 나쁘게 잡으면 빠짐');
@@ -78,6 +80,6 @@
     const hit = all.filter(x => !misses(x, o).length && (o.order !== 'magic' || x.magic != null)).sort((a, b) => by(a, b) || usd(b) - usd(a));
     return { all, hit };
   }
-  root.Calc = { value, yearsAsked, measure, misses, screen, CEILING, YEARS, RANK };
+  root.Calc = { value, yearsAsked, measure, misses, screen, tier, CEILING, YEARS, RANK };
   if (typeof module !== 'undefined') module.exports = root.Calc;
 })(typeof window === 'undefined' ? globalThis : window);

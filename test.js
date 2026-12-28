@@ -21,6 +21,11 @@ assert.deepStrictEqual(r.hit.map(x => x.k), ['C', 'A', 'D']);                   
 assert(r.all.find(x => x.k === 'C').flags.includes('주가 급락'));
 r = C.screen([co('A', {}), co('D', { f: ['지주·중복상장'] })], px({ A: [120, 0], D: [120, 0] }), Object.assign({}, base, { skip: ['지주·중복상장'] }));
 assert.deepStrictEqual(r.hit.map(x => x.k), ['A']);
+// 경계: '없음' 가운데 10년 갈 가능성이 50% 이상. narrow 조건에는 들지 않는다. 햇수는 회사마다 받은 값을 쓴다
+{ const rows = [co('A', { moat: 'none', p10: 54, y: 9 }), co('B', { moat: 'none', p10: 49, y: 7 }), co('C', { p10: 62, y: 10 })], q = px({ A: [120, 0], B: [120, 0], C: [120, 0] });
+  assert.deepStrictEqual(C.screen(rows, q, Object.assign({}, base, { moat: 'near' })).hit.map(x => x.k), ['C', 'A']);
+  assert.deepStrictEqual(C.screen(rows, q, base).hit.map(x => x.k), ['C']);
+  const all = C.screen(rows, q, base).all; assert.strictEqual(all[0].years, 9); assert(all[0].ratio > all[1].ratio); }
 // 자본비용을 올리면 값이 줄고, 비싸진 회사는 빠진다
 const a = C.screen([co('A', {})], px({ A: [120, 0] }), base).all[0], b = C.screen([co('A', {})], px({ A: [120, 0] }), Object.assign({}, base, { dw: 0.02 })).all[0];
 assert(b.ratio < a.ratio && b.asked > a.asked);
@@ -35,6 +40,7 @@ assert.deepStrictEqual(r.hit.map(x => x.k + x.magic), ['A3', 'D3', 'B6']);
 const data = JSON.parse(fs.readFileSync('companies.json')), prices = JSON.parse(fs.readFileSync('prices.json'));
 for (const c of data.rows) {
   assert(fs.existsSync(`d/${c.k}.json`), c.k);
+  assert(c.moat == null || c.y >= 3 && c.y <= 20 && (c.moat === 'none') === (c.y < 10), c.k + ' 해자 햇수');
   for (const f of ['net', 'e', 'op', 'g', 'r', 'w', 'sh']) assert(Number.isFinite(c[f]), c.k + f);
 }
 assert(data.rows.filter(c => prices.rows[c.k]).length > 0.95 * data.rows.length);
