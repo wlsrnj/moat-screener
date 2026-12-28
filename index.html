@@ -28,10 +28,13 @@ button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 form { background: var(--surface); border-radius: 12px; padding: 20px; margin: 20px 0 28px; }
-.mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+.mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
 .mode button { border: 2px solid transparent; border-radius: 10px; background: var(--paper); padding: 10px 14px; text-align: left; line-height: 1.4; }
 .mode button b { display: block; font-size: 16px; } .mode button span { font-size: 13px; color: var(--muted); }
 .mode button[aria-pressed=true] { border-color: var(--accent); }
+#mode-say { margin: 0; }
+form details.vs { margin: 4px 0 20px; border-top: 0; padding-top: 0; } .vs summary { color: var(--deep); min-height: 44px; padding: 9px 0; }
+.vs table { font-size: 14px; line-height: 1.45; margin-bottom: 12px; } .vs th, .vs td { text-align: left; vertical-align: top; padding: 7px 0 7px 12px; } .vs td:first-child, .vs th:first-child { font-weight: 600; color: var(--ink2); width: 5.2em; } .vs .co td:first-child { width: 7em; }
 .fields { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; align-items: end; }
 .f { grid-column: span 3; } .f.w6 { grid-column: span 6; }
 .f > span, .f > label, legend { display: block; font-size: 13px; font-weight: 600; color: var(--ink2); margin-bottom: 4px; }
@@ -99,7 +102,7 @@ dl { margin: 0 0 16px; max-width: 46em; } dt { font-weight: 700; margin-top: 12p
   .num { text-align: left; } .num small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
   .detail, .samples { grid-template-columns: 1fr; } .detail { gap: 8px; }
 }
-@media (max-width: 480px) { .mode button span { display: none; } #moat { display: grid; grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .mode button { padding: 10px 12px; } #moat { display: grid; grid-template-columns: 1fr 1fr; } }
 </style>
 </head>
 <body>
@@ -108,9 +111,23 @@ dl { margin: 0 0 16px; max-width: 46em; } dt { font-weight: 700; margin-top: 12p
   <p>조건을 고르면 미국과 한국 상장사 가운데 맞는 회사가 바로 나옵니다.</p>
   <form id="form" onsubmit="return false">
     <div class="mode" id="mode" role="group" aria-label="고르는 방식">
-      <button type="button" data-v="moat"><b>해자로 고르기</b><span>해자가 지금 주가의 기대를 받쳐 주는 회사</span></button>
-      <button type="button" data-v="magic"><b>매직 포뮬러</b><span>싸고 자본수익률이 높은 회사</span></button>
+      <button type="button" data-v="moat"><b>해자로 고르기</b><span>강점이 오래갈 회사를 제값보다 쌀 때</span></button>
+      <button type="button" data-v="magic"><b>매직 포뮬러</b><span>최근 1년 이익에 견줘 싼 회사를 순위로</span></button>
     </div>
+    <p id="mode-say"></p>
+    <details class="vs"><summary>두 방식은 무엇이 다른가요?</summary>
+      <p>장사 잘되는 가게를 넘겨받는다고 해 봅시다. <b>해자로 고르기</b>는 단골이 몇 년이나 남을지 따져 보고, 권리금이 그보다 싼 가게만 남깁니다. <b>매직 포뮬러</b>는 최근 1년 장부만 보고, 권리금에 견줘 많이 번 가게부터 줄을 세웁니다.</p>
+      <table><thead><tr><th></th><th>해자로 고르기</th><th>매직 포뮬러</th></tr></thead><tbody>
+        <tr><td>묻는 것</td><td>강점이 몇 년 갈까? 주가가 그보다 싼가?</td><td>지금 싸면서 돈을 잘 버는가?</td></tr>
+        <tr><td>보는 이익</td><td>여러 해를 섞은 평소 이익</td><td>최근 1년 이익</td></tr>
+        <tr><td>해자</td><td>봅니다. narrow 이상만 남깁니다</td><td>보지 않습니다</td></tr>
+        <tr><td>비싼 회사</td><td>목록에서 뺍니다</td><td>빼지 않고 순위만 뒤로 갑니다</td></tr>
+        <tr><td>약한 곳</td><td>해자 판정이 틀리면 결과도 틀립니다</td><td>호황이 한창인 회사가 위로 올라옵니다</td></tr>
+        <tr><td>알맞은 때</td><td>몇 곳을 골라 깊이 살펴볼 때</td><td>20~30곳에 나눠 평균으로 볼 때</td></tr>
+      </tbody></table>
+      <div id="vs-now"></div>
+      <p>둘을 함께 쓸 수도 있습니다. 매직 포뮬러를 고른 뒤 아래 해자 칸에서 "narrow 이상"을 누르면, 해자가 있는 회사만 매직 포뮬러 순서로 나옵니다.</p>
+    </details>
     <div class="fields">
       <div class="f"><span id="l-market">시장</span><div class="seg" id="market" role="group" aria-labelledby="l-market"><button type="button" data-v="">전체</button><button type="button" data-v="US">미국</button><button type="button" data-v="KR">한국</button></div></div>
       <div class="f half" id="f-us"><label for="capUS">최소 시가총액(미국)</label><div class="box"><input id="capUS" type="number" min="0" step="1" inputmode="decimal"><span>억 달러</span></div></div>
@@ -145,6 +162,15 @@ dl { margin: 0 0 16px; max-width: 46em; } dt { font-weight: 700; margin-top: 12p
         <dt>주의</dt><dd>목표 주가나 예상 수익률이 아닙니다. 해자 등급이 한 단계 다르거나 자본비용이 1%포인트만 달라도 크게 바뀝니다. 200%를 넘으면 아주 싸다기보다 시장이 이익 감소를 걱정하는 경우가 많습니다.</dd>
       </dl>
       <p>줄을 누르면 그 회사의 실제 숫자로 계산한 과정이 나옵니다.</p></details>
+    <details class="what" id="how-magic" hidden><summary>매직 포뮬러 순위는 어떻게 매기나요?</summary>
+      <p>회사마다 등수를 두 번 매겨 더합니다. <b>합이 작을수록 위</b>에 옵니다.</p>
+      <dl>
+        <dt>싼 순위</dt><dd>이익 수익률(최근 1년 영업이익 ÷ 기업가치)이 높은 순서입니다. 100억에 산 가게가 1년에 10억을 벌면 10%입니다.</dd>
+        <dt>잘 버는 순위</dt><dd>자본수익률(최근 1년 영업이익 ÷ 장사에 들어간 돈)이 높은 순서입니다. 설비와 재고에 20억이 든 가게가 1년에 10억을 벌면 50%입니다.</dd>
+        <dt>예</dt><dd>싼 순위 16위, 잘 버는 순위 55위면 합은 71입니다. 합이 80인 회사보다 위에 놓입니다.</dd>
+        <dt>주의</dt><dd>최근 1년 이익이 앞으로도 이어질지는 보지 않습니다. "이익 급증" 경고가 붙은 회사는 이익이 평소로 돌아오면 싸지 않을 수 있습니다.</dd>
+      </dl>
+      <p>순위는 위에서 고른 시장과 최소 시가총액 안에서 매깁니다. 해자나 업종을 더 골라도 등수는 다시 매기지 않습니다.</p></details>
     <details class="what" id="how"><summary>막대그래프는 어떻게 읽나요?</summary>
       <p><b>장사 잘되는 가게를 권리금 주고 넘겨받는다고 생각해 보세요.</b> 단골과 좋은 자리 덕에 남들보다 더 버는 가게입니다. 그 덕이 몇 년이나 갈지가 권리금을 정합니다.</p>
       <dl>
@@ -224,6 +250,7 @@ function show() {                                       // 고른 조건을 화�
   for (const x of $('skip').querySelectorAll('input')) x.checked = S.skip.includes(x.value);
   $('f-us').hidden = S.market === 'KR'; $('f-kr').hidden = S.market === 'US';
   $('o-dw').textContent = plus(S.dw, '%p'); $('o-dg').textContent = plus(S.dg, '%p'); $('o-de').textContent = plus(S.de, '%');
+  $('mode-say').textContent = SAY[S.mode]; $('how').hidden = S.order === 'magic'; $('how-magic').hidden = S.order !== 'magic';
   const base = START[S.mode], n = ['dw', 'dg', 'de', 'industry', ...BOOL].filter(k => S[k] !== base[k]).length + (S.skip.join() !== base.skip.join());
   $('changed').textContent = n ? n + '개 바꿈' : '';
 }
@@ -253,20 +280,34 @@ const SAMPLES = [
   ['◆가 0에 있음', 0, 10, '더 크지 않고 지금 버는 만큼만 계속 벌어도 맞는 값입니다. 아주 싼 회사이거나, 앞으로 이익이 줄까 봐 시장이 걱정하는 회사입니다.'],
   ['빨간색: 모자람', 18, 10, '부른 값은 18년을 잘돼야 맞는데, 강점은 10년 갈 것으로 봅니다. 8년이 모자라 비쌉니다.'],
 ];
+const SAY = {
+  moat: '해자가 버텨 줄 햇수로 사업의 값을 셈하고, 주가가 그보다 싼 회사만 남깁니다.',
+  magic: '최근 1년 이익으로 "얼마나 싼가"와 "얼마나 잘 버나"의 등수를 더해 줄을 세웁니다. 그 이익이 오래갈지는 보지 않습니다.',
+};
+/* 두 방식의 기본 조건으로 지금 목록을 견준다. 예로 드는 회사의 등수도 오늘 자료에서 센다 */
+function versus() {
+  const hit = m => Calc.screen(D.rows, P, options(START[m])), a = hit('moat'), b = hit('magic');
+  const at = (x, k) => x.hit.findIndex(r => r.k === k) + 1, top = new Set(a.hit.slice(0, 30).map(r => r.k));
+  const cell = (x, m, k) => { const n = at(x, k), r = x.all.find(y => y.k === k); return n ? `${n}위${m === 'magic' ? ` <span class="small">싼 순위 ${r.rank_ey}위 + 잘 버는 순위 ${r.rank_roc}위</span>` : ` <span class="small">값/가격 ${ratioText(r)}</span>`}` : `빠짐 <span class="small">${esc(Calc.misses(r, options(START[m])).join(', '))}</span>`; };
+  const rows = ['SK하이닉스', '오리온', 'Deckers Outdoor Corporation'].map(n => a.all.find(r => r.n === n)).filter(Boolean);
+  $('vs-now').innerHTML = `<p><b>지금 두 목록의 위 30곳 가운데 겹치는 회사는 ${b.hit.slice(0, 30).filter(r => top.has(r.k)).length}곳입니다.</b> 처음 조건에서 미국과 한국을 함께 볼 때입니다.</p>
+    <table class="co"><thead><tr><th>예</th><th>해자로 고르기</th><th>매직 포뮬러</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.n.replace(' Outdoor Corporation', ''))}</td><td>${cell(a, 'moat', r.k)}</td><td>${cell(b, 'magic', r.k)}</td></tr>`).join('')}</tbody></table>`;
+}
+const magicText = r => r.magic == null ? '<div class="gapline">순위 없음: 적자이거나 고른 시장·시가총액 밖</div>' : `<div><b>합 ${r.magic}</b></div><div class="gapline">싼 순위 ${r.rank_ey}위 + 잘 버는 순위 ${r.rank_roc}위</div>`;
 function rowHtml(r, i, miss) {
   const k = S.order;
   return `<details class="row" data-k="${r.k}"><summary>
     <div class="no">${i ?? ''}</div>
     <div class="name"><b>${esc(r.n)}</b><span>${esc(r.t)} · ${esc(r.ind)}${r.flags.length ? ' · 경고 ' + r.flags.length : ''}</span>${r.recent ? '<span class="miss">최근의 높은 이익이 이어진다고 볼 때의 값</span>' : ''}${miss ? `<span class="miss">${miss.length ? '빠진 까닭: ' + esc(miss.join(', ')) : '지금 조건에 맞는 회사'}</span>` : ''}</div>
     <div class="badge">${r.moat ? `<span class="chip ${Calc.tier(r).replace('+', '-plus')}">${{ none: '없음', near: '경계' }[Calc.tier(r)] || r.moat}</span>${r.moat === 'none' && r.p10 != null ? `<span class="p10">10년 갈 가능성 ${r.p10}%</span>` : ''}` : '<span class="small">아직 안 읽음</span>'}</div>
-    <div class="rule">${ruler(r)}<div class="gapline">${gapText(r)}</div></div>
+    <div class="rule">${k === 'magic' ? magicText(r) : `${ruler(r)}<div class="gapline">${gapText(r)}</div>`}</div>
     <div class="num${k === 'moat' ? ' key' : ''}"><small>값/가격</small>${ratioText(r)}</div>
     <div class="num${k === 'magic' ? ' key' : ''}"><small>이익 수익률</small>${r.ey === Infinity ? '순현금' : pct(r.ey, 1)}</div>
     <div class="num${k === 'magic' ? ' key' : ''}"><small>자본수익률</small>${r.roc > 9.995 ? '1000%↑' : pct(r.roc)}</div>
     <div class="num${k === 'cap' ? ' key' : ''}"><small>시가총액</small>${capText(r)}</div></summary></details>`;
 }
-const HEAD = '<div class="head"><div></div><div>회사</div><div>해자</div><div>주가가 요구하는 햇수(◆)와 해자 햇수(┃)</div><div class="num">값/가격</div><div class="num">이익 수익률</div><div class="num">자본수익률</div><div class="num">시가총액</div></div>';
-const table = html => `<div class="rows">${HEAD}${html}</div>`;
+const head = () => '<div class="head"><div></div><div>회사</div><div>해자</div><div>' + (S.order === 'magic' ? '두 순위의 합(작을수록 위)' : '주가가 요구하는 햇수(◆)와 해자 햇수(┃)') + '</div><div class="num">값/가격</div><div class="num">이익 수익률</div><div class="num">자본수익률</div><div class="num">시가총액</div></div>';
+const table = html => `<div class="rows">${head()}${html}</div>`;
 let last;
 function draw() {
   const o = options(S), got = last = Calc.screen(D.rows, P, o), q = $('find').value.trim().toLowerCase();
@@ -325,7 +366,7 @@ function about() {
     ['평소 이익', '최근 12개월 매출에 평소 영업이익률(최근 3년 평균과 7년 중앙값의 평균)을 곱하고 세금 25%를 뺀 값입니다. 한 해의 호황이나 불황에 덜 흔들립니다. 미국 회사는 연구개발비를 자본으로 잡아 고쳤습니다.'],
     ['이익 수익률', '최근 12개월 영업이익을 기업가치로 나눈 값입니다. 높을수록 쌉니다. 현금과 지분법 투자가 시가총액과 빚보다 많으면 "순현금"으로 적습니다.'],
     ['자본수익률', '최근 12개월 영업이익을 영업권을 뺀 투하자본으로 나눈 값입니다. 높을수록 적은 자본으로 많이 법니다.'],
-    ['매직 포뮬러 순위', '이익 수익률 순위와 자본수익률 순위를 더해 작은 순서로 세웁니다. 이 페이지에서는 아래의 질 기준을 통과한 회사 안에서 매기므로 원래 사이트의 목록과 다릅니다.'],
+    ['매직 포뮬러 순위', '이익 수익률 순위와 자본수익률 순위를 더해 작은 순서로 세웁니다. 두 방식의 차이는 맨 위의 "두 방식은 무엇이 다른가요?"에 있습니다. 이 페이지에서는 아래의 질 기준을 통과한 회사 안에서 매기므로 원래 사이트의 목록과 다릅니다.'],
   ], true) + block('어떤 회사가 들어 있나', [
     ['질 기준', `상장사 ${all.toLocaleString('ko')}곳에서 최근 5년 가운데 4년 이상 자본비용을 넘는 수익을 낸 회사를 남겼습니다. 반도체처럼 경기를 타서 햇수가 모자란 회사는 10년과 5년을 각각 합쳐 자본비용을 넘으면 남기고 "경기 민감" 경고를 붙입니다. 주가까지 잴 수 있는 곳은 미국 ${f[0][1]}곳, 한국 ${f[1][1]}곳입니다.`],
     ['시가총액 기본값', '미국 50억 달러, 한국 5,000억 원입니다. 이보다 작은 회사는 거래가 적고, 1년 새 주가가 30% 넘게 떨어진 곳이 훨씬 많았습니다. 칸의 숫자를 바꾸면 더 작은 회사도 볼 수 있습니다.'],
@@ -376,7 +417,7 @@ function wire() {
   $('skip').innerHTML = Object.keys(FLAGS).map(f => `<label><input type="checkbox" value="${f}"> ${f}</label>`).join('');
   $('when').textContent = `주가 기준일 미국 ${P.day.US}, 한국 ${P.day.KR}. 줄을 누르면 해자 근거가 나옵니다.`;
   $('samples').innerHTML = SAMPLES.map(([t, asked, years, say]) => `<div><h3>${t}</h3>${ruler({ asked, years })}<div class="gapline">${gapText({ asked, years })}</div><p>${say}</p></div>`).join('');
-  S = readUrl(); wire(); show(); draw(); about();
+  S = readUrl(); wire(); show(); draw(); about(); versus();
 })();
 </script>
 </body>
